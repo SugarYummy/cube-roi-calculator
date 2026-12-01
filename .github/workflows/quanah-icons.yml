@@ -54,7 +54,8 @@ jobs:
           # 1) maplestory.io: find the newest GMS data, then search item names
           try:
               vers = [v for v in getjson("https://maplestory.io/api/wz") if v.get("region") == "GMS" and v.get("isReady", True)]
-              ver = max(vers, key=lambda v: float(re.sub(r"[^0-9.]", "", str(v.get("version"))) or 0))["version"]
+              vkey = lambda v: str(v.get("mapleVersionId", v.get("version", "")))   # maplestory.io calls it mapleVersionId
+              ver = vkey(max(vers, key=lambda v: float(re.sub(r"[^0-9.]", "", vkey(v)) or 0)))
               log.append(f"maplestory.io newest GMS version: {ver}")
               for q in ["Libae", "Supercharged", "Hologram"]:
                   items = getjson(f"https://maplestory.io/api/GMS/{ver}/item?searchFor={urllib.parse.quote(q)}&count=300")
