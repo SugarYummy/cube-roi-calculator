@@ -1,6 +1,7 @@
-# One-time copy of the Quanah item pictures (Libae's Supercharged gear, [Hologram] pitched items, Inspector's Mapae)
-# into this repo's icons folder. Run it from the Actions tab: "Copy Quanah icons" -> "Run workflow".
-# It tries the MapleStory Wiki first, then maplestory.io. Anything it can't find is listed on the run page.
+# One-time copy of the Quanah item pictures (Libae's Supercharged gear, [Hologram] pitched items) into this repo's
+# icons folder. Run it from the Actions tab: "Copy Quanah icons" -> "Run workflow".
+# Version 2: instead of guessing file names, it SEARCHES the MapleStory Wiki and maplestory.io for "Libae" and
+# "Hologram", then saves each picture under the name the calculator uses. The run page lists what it found.
 name: Copy Quanah icons
 on: workflow_dispatch
 permissions:
@@ -12,66 +13,127 @@ jobs:
       - uses: actions/checkout@v5
         with:
           fetch-depth: 0
-      - name: Download icons
+      - name: Find and download icons
         run: |
           python3 - <<'PY'
-          import json, os, time, urllib.request, urllib.parse
-          names = ["Inspector's Mapae"]
-          for job in ["Warrior", "Magician", "Bowman", "Thief", "Pirate"]:
-              for piece in ["Hat", "Top", "Pants", "Gloves", "Shoes", "Cape", "Shoulder Accessory"]:
-                  names.append(f"Libae's Supercharged {piece} ({job})")
-          for w in ["Spellsong Wand", "Spellsong Staff", "Shining Rod", "Psy-limiter", "Lucent Gauntlet",
-                    "Treatise", "Scepter", "Celestial Light", "Fan"]:
-              names.append(f"Libae's Supercharged {w}")
-          for h in ["Endless Terror", "Source of Suffering", "Magic Eyepatch", "Berserked",
-                    "Commanding Force Earring", "Dreamy Belt", "Total Control", "Genesis Badge"]:
-              names.append(f"[Hologram] {h}")
+          import json, os, re, time, urllib.request, urllib.parse
+
+          JOBS = {"Warrior": ["warrior"], "Magician": ["magician", "mage"], "Bowman": ["bowman", "archer"],
+                  "Thief": ["thief"], "Pirate": ["pirate"]}
+          PIECES = {"Hat": ["hat"], "Top": ["top", "overall", "suit"], "Pants": ["pants", "bottom"], "Gloves": ["gloves"],
+                    "Shoes": ["shoes", "boots"], "Cape": ["cape"], "Shoulder Accessory": ["shoulder"]}
+          WEAPONS = ["Spellsong Wand", "Spellsong Staff", "Shining Rod", "Psy-limiter", "Lucent Gauntlet",
+                     "Treatise", "Scepter", "Celestial Light", "Fan"]
+          HOLO = ["Endless Terror", "Source of Suffering", "Magic Eyepatch", "Berserked",
+                  "Commanding Force Earring", "Dreamy Belt", "Total Control", "Genesis Badge"]
+          wanted = {}   # the calculator's item name -> words a found name must contain
+          for job, jw in JOBS.items():
+              for piece, pw in PIECES.items():
+                  wanted[f"Libae's Supercharged {piece} ({job})"] = ("libae", pw, jw)
+          for w in WEAPONS:
+              wanted[f"Libae's Supercharged {w}"] = ("libae", [w.lower()], None)
+          for h in HOLO:
+              wanted[f"[Hologram] {h}"] = ("hologram", [h.lower()], None)
 
           ua = "cube-roi-calculator one-time icon copy (github.com/SugarYummy/cube-roi-calculator)"
           def get(url):
               req = urllib.request.Request(url, headers={"User-Agent": ua})
-              with urllib.request.urlopen(req, timeout=30) as r:
+              with urllib.request.urlopen(req, timeout=40) as r:
                   return r.read()
+          def getjson(url):
+              return json.loads(get(url))
           def png(data):
               if not data.startswith(b"\x89PNG"):
                   raise ValueError("not a png")
               return data
+          norm = lambda t: re.sub(r"[^a-z0-9]+", " ", t.lower()).strip()
 
-          def from_wiki(n):
-              return png(get("https://media.maplestorywiki.net/yetidb/Eqp_" + urllib.parse.quote(n.replace(" ", "_"), safe="_-") + ".png"))
-          def from_maplestory_io(n):
-              found = json.loads(get("https://maplestory.io/api/GMS/latest/item?searchFor=" + urllib.parse.quote(n) + "&count=20"))
-              hit = next((x for x in found if str(x.get("name", "")).strip().lower() == n.lower()), None)
-              if not hit:
-                  raise ValueError("not on maplestory.io")
-              return png(get(f"https://maplestory.io/api/GMS/latest/item/{hit['id']}/icon"))
+          found = []   # (name, source, function that downloads the picture)
+          log = []
+
+          # 1) maplestory.io: find the newest GMS data, then search item names
+          try:
+              vers = [v for v in getjson("https://maplestory.io/api/wz") if v.get("region") == "GMS" and v.get("isReady", True)]
+              ver = max(vers, key=lambda v: float(re.sub(r"[^0-9.]", "", str(v.get("version"))) or 0))["version"]
+              log.append(f"maplestory.io newest GMS version: {ver}")
+              for q in ["Libae", "Supercharged", "Hologram"]:
+                  items = getjson(f"https://maplestory.io/api/GMS/{ver}/item?searchFor={urllib.parse.quote(q)}&count=300")
+                  log.append(f"maplestory.io '{q}': {len(items)} items")
+                  for it in items:
+                      n = str(it.get("name", ""))
+                      found.append((n, "maplestory.io", (lambda i=it["id"]: png(get(f"https://maplestory.io/api/GMS/{ver}/item/{i}/icon")))))
+          except Exception as e:
+              log.append(f"maplestory.io failed: {e}")
+
+          # 2) MapleStory Wiki: search pages, then the pictures on them
+          W = "https://maplestorywiki.net/api.php?format=json&"
+          try:
+              for q in ["Libae's Supercharged", "Hologram"]:
+                  res = getjson(W + "action=query&list=search&srlimit=100&srsearch=" + urllib.parse.quote(q))
+                  titles = [x["title"] for x in res.get("query", {}).get("search", [])]
+                  log.append(f"wiki search '{q}': {len(titles)} pages")
+                  for t in titles:
+                      found.append((t, "wiki page", None))
+              # every picture file whose name has the words
+              for prefix, word in [("Eqp_Libae", "libae"), ("Eqp_Hologram", "hologram"), ("Eqp_[Hologram]", "hologram")]:
+                  files = getjson(W + "action=query&list=allimages&ailimit=500&aifrom=" + urllib.parse.quote(prefix))
+                  for f in files.get("query", {}).get("allimages", []):
+                      fn = f["name"]
+                      if word in norm(fn):
+                          found.append((re.sub(r"^Eqp_|\.png$", "", fn).replace("_", " "), "wiki file", (lambda u=f["url"]: png(get(u)))))
+              log.append(f"wiki: {sum(1 for x in found if x[1].startswith('wiki'))} names")
+          except Exception as e:
+              log.append(f"wiki failed: {e}")
+
+          # 3) the wiki's item picture folder, with a few spellings
+          def yeti(n):
+              return lambda: png(get("https://media.maplestorywiki.net/yetidb/Eqp_" + urllib.parse.quote(n.replace(" ", "_"), safe="_-") + ".png"))
+
+          def matches(fname, rule):
+              kind, words, jobs = rule
+              f = norm(fname)
+              if kind not in f.split() and kind not in f:
+                  return False
+              if not any(w in f for w in words):
+                  return False
+              return jobs is None or any(j in f for j in jobs)
 
           os.makedirs("icons", exist_ok=True)
           saved, missing = [], []
-          for n in names:
-              out = os.path.join("icons", "Eqp_" + n.replace(" ", "_") + ".png")
+          for name, rule in wanted.items():
+              out = os.path.join("icons", "Eqp_" + name.replace(" ", "_") + ".png")
               if os.path.exists(out) and os.path.getsize(out) > 0:
                   continue
-              errs = []
-              for src in (from_wiki, from_maplestory_io):
+              tries = [(n, s, fn) for (n, s, fn) in found if fn and matches(n, rule)]
+              # prefer the closest name
+              tries.sort(key=lambda x: (norm(x[0]) != norm(name), len(x[0])))
+              alt = [name, name.replace("(Magician)", "(Mage)"), name.replace("(Bowman)", "(Archer)")]
+              tries += [(a, "wiki picture folder", yeti(a)) for a in dict.fromkeys(alt)]
+              ok = False
+              for n, s, fn in tries:
                   try:
-                      data = src(n)          # download first, so a failed try never leaves an empty file
+                      data = fn()
                       open(out, "wb").write(data)
-                      saved.append(n + "  (" + src.__name__[5:] + ")")
+                      saved.append(f"{name}  <- {n} ({s})")
+                      ok = True
                       break
-                  except Exception as e:
-                      errs.append(src.__name__[5:] + ": " + str(e))
-                  time.sleep(0.3)
-              else:
-                  missing.append(n + "  [" + "; ".join(errs) + "]")
+                  except Exception:
+                      pass
+                  time.sleep(0.2)
+              if not ok:
+                  missing.append(name)
+
+          names_seen = sorted({n for (n, s, fn) in found})
           print(len(saved), "saved,", len(missing), "missing")
-          print("\n".join(missing))
+          print("\n".join(log))
           with open(os.environ.get("GITHUB_STEP_SUMMARY", os.devnull), "a") as f:
               f.write(f"**{len(saved)} icons saved, {len(missing)} missing**\n\n")
+              f.write("Where it looked:\n\n" + "".join(f"- {x}\n" for x in log) + "\n")
               if saved:
                   f.write("Saved:\n\n" + "".join(f"- {x}\n" for x in saved) + "\n")
               if missing:
-                  f.write("Missing (the site shows an empty box for these):\n\n" + "".join(f"- {x}\n" for x in missing))
+                  f.write("Still missing:\n\n" + "".join(f"- {x}\n" for x in missing) + "\n")
+              f.write(f"Names it found ({len(names_seen)}), send these if anything is missing:\n\n" + "".join(f"- {x}\n" for x in names_seen[:200]))
           PY
       - name: Save them in the repo
         run: |
