@@ -152,10 +152,11 @@ table.sc{width:100%;border-collapse:collapse}
 .hovtip{position:relative;color:var(--link,#5aa9ff);cursor:help;border-bottom:1px dotted currentColor;outline:none}
 .hovtip .tipbox{display:none;position:absolute;right:0;top:calc(100% + 6px);z-index:20;width:340px;max-width:80vw;padding:8px;background:var(--surface);border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 28px rgba(0,0,0,.4);color:var(--fg);font-size:13px;line-height:1.4;text-align:left;white-space:normal}
 .hovtip .tipbox img{display:block;width:100%;height:auto;border-radius:6px;margin-bottom:6px}.hovtip .tipbox b{color:var(--fg)}
-.hovtip:hover .tipbox,.hovtip:focus .tipbox,.hovtip:focus-within .tipbox{display:block}.flr .fl4{grid-column:2}.flr .fl5{grid-column:3}.flr .fl6{grid-column:4}
+.hovtip:hover .tipbox,.hovtip:focus .tipbox,.hovtip:focus-within .tipbox{display:block}.flr .fl4{grid-column:2}.flr .fl5{grid-column:3}.flr .fl6{grid-column:5}
 .fls{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}.fls small{display:block;color:var(--muted);font-size:11px;font-weight:400}
-@media(max-width:700px){.flhd{display:none}.flr{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-areas:"n n" "a b" "c d" "s s"}.fln{grid-area:n}.flr .fl0{grid-area:a}.flr .fl1{grid-area:b}.flr .fl2{grid-area:c}.flr .fl3{grid-area:d}.flr .fl4,.flr .fl5,.flr .fl6{grid-column:auto}.flr label>span{display:block;font-size:11.5px;color:var(--muted);margin-bottom:3px}.fls{grid-area:s;text-align:left}}
+@media(max-width:700px){.flhd{display:none}.flr{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-areas:"n n" "a b" "c d" "s s"}.fln{grid-area:n}.flr .fl0{grid-area:a}.flr .fl1{grid-area:b}.flr .fl2{grid-area:d}.flr .fl3{grid-area:c}.flr .fl4,.flr .fl5,.flr .fl6{grid-column:auto}.flr label>span{display:block;font-size:11.5px;color:var(--muted);margin-bottom:3px}.fls{grid-area:s;text-align:left}}
 .cl i.Fl,i.Fl{background:var(--accent);color:#1d1206}
+.flmed{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:8px 0 4px;padding:0 10px;font-size:14px}.flmed label{font-weight:600}.flmed select{width:auto;min-width:240px}.flmed .muted{font-size:13px}
 .flauto{margin:0 0 10px;padding:10px 14px;border:1px solid var(--line);border-radius:10px;font-size:14px;line-height:1.5;color:var(--muted)}.flauto b{color:var(--fg)}
 .flinfo{display:flex;flex-direction:column;gap:3px;background:var(--sunk);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:12px;font-size:13.5px}.flinfo span{color:var(--muted)}.flinfo b{color:var(--fg)}
 .flcmp{margin:-6px 0 14px;padding:9px 12px;border-radius:10px;border:1px solid color-mix(in oklab,var(--accent) 45%,var(--line));background:color-mix(in oklab,var(--accent) 8%,transparent);font-size:14px}.flcmp b{color:var(--fg)}
@@ -549,6 +550,7 @@ footer{color:var(--muted);font-size:13px;margin-top:14px;display:grid;gap:2px}fo
    <p class="note" id="flTop"></p>
    <div class="flhd" id="flHd"></div>
    <div id="flRows"></div>
+   <div class="flmed"><label for="medalSel">Medal</label><select id="medalSel"><option value="">No medal</option><option value="Immortal Legacy">Immortal Legacy (Lv. 250)</option></select><span class="muted">Immortal Legacy can be flamed. Other medals can't.</span></div>
    <p class="note" id="flNote"></p>
   </div>
   <div class="foot"><button class="btn" type="button" data-go="1">← Back</button><button class="btn accent big" type="button" data-go="3">See results →</button></div>
@@ -707,6 +709,7 @@ function iconFiles(n){
  if(!n) return null; if(ICONS[n]) return ICONS[n];
  if(n.startsWith("[Hologram] ")) return [fileName(n),...(iconFiles(n.slice(11))||[])];
  if(n.startsWith("Libae's Supercharged ")) return [fileName(n)];
+ if(typeof MEDALS!=="undefined"&&MEDALS[n]) return [fileName(n)];
  if(n==="Princess No's Soul Shield") return ["Soul_Shield_of_Justice"];
  if(NOPOT.has(n)) return [fileName(n)];
  if(FZICON[n]) return [FZICON[n]];
@@ -868,6 +871,9 @@ function setClass(nc){
  if(nc==="Zero"&&was!=="Zero") S.gear.secondary[4]=lapisName();
 }
 const SID = Object.fromEntries(SLOTS.map(s=>[s.id,s]));
+// Medal: no potential, so it's not in SLOTS. Only Immortal Legacy (Lv 250, Brilliant Boss Set) can be flamed.
+const MEDALS={"Immortal Legacy":250}; SID.medal={id:"medal",name:"Medal",kind:"medal",list:"medal"};
+const medalGear=n=>MEDALS[n]?[MEDALS[n],"J0","J0","J0",n]:[0,"J0","J0","J0",""];
 const ITEMS = {
  ring:[["Whisper of the Source",250],["Blissful Nightmare",250],["Endless Terror",200],["Dawn Guardian Angel Ring",160],["Guardian Angel Ring",160],["Superior Gollux Ring",150],["Meister Ring",140],["Reinforced Gollux Ring",140],["Kanna's Treasure",140],["Solid Gollux Ring",130]],
  pendant:[["Oath of Death",250],["Source of Suffering",160],["Superior Gollux Pendant",150],["Daybreak Pendant",140],["Dominator Pendant",140],["Reinforced Gollux Pendant",140],["Chaos Horntail Necklace",120],["Mechanator Pendant",120]],
@@ -1575,7 +1581,8 @@ $("gvDl").addEventListener("click",async()=>{
  catch(e){ $("gvNote").textContent="Couldn't make the image file in this browser."; }
 });
 const gearSaved=()=>{ const k=JSON.stringify(S.gear); return S.saves.some(x=>JSON.stringify(x.gear)===k); };
-function doLoad(x){ S.gear=JSON.parse(JSON.stringify(x.gear)); if(+S.gear.ring4[0]>0) S.r4=true; for(const s of SLOTS) fillSlot(s); paintR4(); changed(); paintSaves(); say(`Loaded ${saveNo(x)}. "${saveName(x)}" as your gear.`); }
+// the medal isn't part of saves, so loading one keeps your current medal
+function doLoad(x){ S.gear=JSON.parse(JSON.stringify(x.gear)); S.gear.medal=medalGear(S.medal); if(+S.gear.ring4[0]>0) S.r4=true; for(const s of SLOTS) fillSlot(s); paintR4(); changed(); paintSaves(); say(`Loaded ${saveNo(x)}. "${saveName(x)}" as your gear.`); }
 function newSave(name){ const x={id:uid(),n:name||"",at:new Date().toISOString(),cp:"",gear:JSON.parse(JSON.stringify(S.gear))}; S.saves.push(x); save(); keepLook(x); return x; }
 // a copy of the rankings picture goes in the save (Nexon's links may stop working later); Nexon's link is kept if a copy can't be made
 async function keepLook(x){
@@ -1911,14 +1918,14 @@ function paintBudget(){
    Black Rebirth Flame = Eternal Flame odds on flame-advantaged items: 4 lines, tier 4/5/6/7 = 29/45/25/1%, and you keep the better result.
    4 different lines out of 19 (non-weapon pool). Single stat = tier x (1 per 20 levels, max 12), double stat = tier x (1 per 40 levels, 7 at Lv 250),
    ATT / Magic ATT = tier, All Stats = tier %. Only main stat, secondary stat, ATT (your type) and All Stats % change damage. */
-const FLAMEABLE=["weapon","hat","top","bottom","cape","gloves","shoes","belt","pend1","pend2","earring","face","eye"];   // no rings, shoulder, heart, badge, emblem, secondary
+const FLAMEABLE=["pend1","pend2","eye","face","earring","belt","weapon","hat","top","bottom","cape","gloves","shoes","medal"];   // same order as the potentials, medal last   // no rings, shoulder, heart, badge, emblem, secondary
 const flameOn=()=>!HPM()&&!XEN();
 // Main world: a Bonus Stat reset costs 3,000,000 mesos, same odds as a Black Rebirth Flame, and you keep the better one.
 // Only flame-advantaged gear (boss gear: 4 lines, tiers 4-7) is modeled. Not flame-advantaged (wiki): Gollux gear,
 // (Chaos) Horntail Necklace, Sweetwater, crafted gear like Meister, and Zero's weapon (KMS changed it, GMS hasn't yet).
 const FLMESO=3e6, NOFLADV=new Set(["Meister Earring","Chaos Horntail Necklace"]);
 const flAdv=id=>{ const n=String(S.gear[id][4]||""); return !NOFLADV.has(n)&&!/Gollux/i.test(n)&&!(id==="weapon"&&S.cls==="Zero"); };
-const flSlot=id=>!!SID[id]&&+S.gear[id][0]>0&&(QM()||flAdv(id));
+const flSlot=id=>!!SID[id]&&!!S.gear[id]&&+S.gear[id][0]>0&&(QM()||flAdv(id));
 const FTIER=[[4,.29],[5,.45],[6,.25],[7,.01]], fb1=l=>l>=230?12:Math.floor(l/20)+1, fb2=l=>l>=250?7:Math.floor(l/40)+1;
 const flCache=new Map();
 const nCr=(n,r)=>{ let x=1; for(let i=0;i<r;i++) x=x*(n-i)/(i+1); return x; };
@@ -2038,11 +2045,11 @@ function flAutoHtml(r,T){
  return `<div class="flauto"><b>Auto flame targets:</b> put these in the 4 rows. It stops only on flames with score <b>${fmt(T)}+</b>.
   <div class="fltg">${rows}</div>1 in ${fmt(1/A.p)} flames, about <span data-p="${A.p}" data-c="bright" data-lv="${r.lvl}" data-u="${QFL}"></span> crystals for <span class="qlab"></span>. It catches ${Math.round(A.cover*100)}% of the flames that reach ${fmt(T)}+.</div>`; }
 // Compare new flame: type it in to compare with the saved one, then save it without going back to step 2.
-function flTryHtml(r){ const id=r.slot.id, lab=[MSN(),SS(),ATTN(),"All Stats %",...(id==="weapon"?["Boss Damage %","Damage %"]:[])];
+function flTryHtml(r){ const id=r.slot.id, lab=[MSN(),SS(),ATTN(),"All Stats %",...(id==="weapon"?["Boss Damage %","Damage %"]:[])], ord=[...FLCOL,...(id==="weapon"?[4,5]:[])];
  return `<div class="fltry" data-fl="${id}"><div class="tryh"><b>Compare new flame</b><span>Type its green numbers to compare with your flame now. Better? Save it as your flame.</span></div>
- <div class="fltryrow" style="--n:${lab.length}">${lab.map((l,k)=>`<label><span>${esc(l)}</span><input data-k="${k}" inputmode="numeric" maxlength="5" autocomplete="off" placeholder="0" aria-label="New flame ${esc(l)}"></label>`).join("")}
+ <div class="fltryrow" style="--n:${lab.length}">${ord.map(k=>[lab[k],k]).map(([l,k])=>`<label><span>${esc(l)}</span><input data-k="${k}" inputmode="numeric" maxlength="5" autocomplete="off" placeholder="0" aria-label="New flame ${esc(l)}"></label>`).join("")}
  <span class="trydiff" aria-live="polite"></span><button type="button" class="btn accent flsave" disabled>Save as my flame</button></div></div>`; }
-function flTryVals(box){ return [...box.querySelectorAll("input")].map(x=>x.value.normalize("NFKC").replace(/[^0-9]/g,"").slice(0,5)); }
+function flTryVals(box){ const v=[]; box.querySelectorAll("input").forEach(x=>{ v[+x.dataset.k]=x.value.normalize("NFKC").replace(/[^0-9]/g,"").slice(0,5); }); return Array.from(v,x=>x??""); }
 function paintFlTry(box){ const id=box.dataset.fl, P=perValues(), R=flRatios(P), el=box.querySelector(".trydiff"); if(!R) return;
  const old=S.flame[id]||[], nw=flTryVals(box), typed=nw.some(v=>v!==""), g1=[0,1,2,3,4,5].map(k=>nw[k]??""), s0=flScore(old,R), s1=flScore(g1,R), d=(s1-s0)*P.statf;
  el.className="trydiff"+(!typed?"":s1>s0+1e-9?" up":s1<s0-1e-9?" down":"");
@@ -2176,6 +2183,7 @@ function valid(st){
  { const f=st.flame&&typeof st.flame==="object"?st.flame:{}; st.flame={}; for(const id of FLAMEABLE){ const g=Array.isArray(f[id])?f[id]:[]; st.flame[id]=(id==="weapon"?[0,1,2,3,4,5,6]:[0,1,2,3]).map(k=>String(g[k]??"").replace(/[^0-9]/g,"").slice(0,5)); } } st.perQ=Math.min(Math.max(parseInt(st.perQ)||20000,1),1e12); st.budQ=st.budQ==null?"200000":String(st.budQ).slice(0,20);
  { const m=st.mapae&&typeof st.mapae==="object"?st.mapae:{}; st.mapae={have:String(m.have??"").replace(/[^0-9]/g,"").slice(0,9),rate:String(m.rate??"").replace(/[^0-9.]/g,"").slice(0,8)}; }
  st.r4=!!st.r4||+st.gear.ring4[0]>0;
+ st.medal=MEDALS[st.medal]?st.medal:""; st.gear.medal=medalGear(st.medal);
  st.name=String(st.name||"").slice(0,30); if(!CLS[st.cls]) st.cls="";
  if(st.reg!=="eu") st.reg="na";
  { const c=st.cd&&typeof st.cd==="object"?st.cd:{}, cs=Array.isArray(c.s)?c.s:[];
@@ -2258,18 +2266,20 @@ function addShared(st,msg){
 let tm; function changed(){ if(syncZero()) fillSlot(SID.secondary); save(); updateStep1(); fillFlames(); baStatus(); $("exNote").style.display=isTemplateGear()?"":"none"; clearTimeout(tm); tm=setTimeout(renderResults,150); }
 // step 2 flame rows (Quanah). Rebuilt only when the list of items changes, so typing keeps focus.
 let flKey="";
+const FLCOL=[0,1,3,2];   // shown as main, secondary, All Stats %, ATT
 function fillFlames(force){
  const box=$("flBox"), on=flameOn(); box.hidden=!on; if(!on) return;
+ $("medalSel").value=S.medal||"";
  $("flChip").textContent=QM()?"Quanah":"3M mesos each";
  $("flTop").textContent=(QM()?"Quanah uses Black Rebirth Flames: 10 Quanah Crystals each":"A Bonus Stat reset costs 3,000,000 mesos, same odds as a Black Rebirth Flame")+", and you keep whichever is better. Type the green bonus numbers from each item (add up your lines, like INT and INT + LUK). Leave a row empty to skip it."
   +(QM()?"":" Only boss gear is listed (4 lines, tiers 4 to 7). Gollux gear, Chaos Horntail Necklace, Meister Earring and Zero's weapon roll weaker flames, so they're left out.");
  const ids=FLAMEABLE.filter(flSlot), lab=[MSN(),SS(),ATTN(),"All Stats %"];
  const key=ids.map(id=>id+(S.gear[id][4]||"")+S.gear[id][0]).join("|")+lab.join("|");
  if(force||key!==flKey){ flKey=key;
-  $("flHd").innerHTML=`<span>Item</span>${lab.map(l=>`<span>${esc(l)}</span>`).join("")}<span>Score</span>`;
+  $("flHd").innerHTML=`<span>Item</span>${FLCOL.map(k=>`<span>${esc(lab[k])}</span>`).join("")}<span>Score</span>`;
   $("flRows").innerHTML=ids.length?ids.map(id=>{ const g=S.flame[id]||["","","",""];
    return `<div class="flr" data-id="${id}"><span class="fln">${iconHtml(S.gear[id][4],0,1)}<span><b>${esc(itemName(SID[id]))}</b><small>Lv. ${+S.gear[id][0]} ${esc(SID[id].name)}</small></span></span>
-    ${[0,1,2,3].map(k=>`<label class="fl${k}"><span>${esc(lab[k])}</span><input data-k="${k}" inputmode="numeric" maxlength="5" autocomplete="off" placeholder="0" value="${esc(g[k])}" aria-label="${esc(itemName(SID[id]))} flame ${esc(lab[k])}"></label>`).join("")}
+    ${FLCOL.map(k=>`<label class="fl${k}"><span>${esc(lab[k])}</span><input data-k="${k}" inputmode="numeric" maxlength="5" autocomplete="off" placeholder="0" value="${esc(g[k])}" aria-label="${esc(itemName(SID[id]))} flame ${esc(lab[k])}"></label>`).join("")}
     <span class="fls" data-s="${id}"></span>
     ${id==="weapon"?[[4,"Boss Damage %"],[5,"Damage %"],[6,`Base ${ATTN()}`]].map(([k,l])=>`<label class="fl${k} flw"><span>${k===6?`<span class="hovtip" tabindex="0">${esc(l)}<span class="tipbox" role="tooltip"><img src="${ATTSHOT}" width="340" height="410" alt="Weapon tooltip with the white base number 295 circled in Attack Power +602 (295 +189 +118)"><b>Copy your weapon's value here:</b> the white number in its ${esc(ATTN())} line (295 in this example).</span></span>`:esc(l)}</span><input data-k="${k}" inputmode="numeric" maxlength="5" autocomplete="off" placeholder="${k===6?"like 295":"0"}" value="${esc(g[k]||"")}" aria-label="Weapon ${esc(l)}"></label>`).join(""):""}</div>`; }).join(""):'<p class="note">Set item levels above to add flames.</p>';
  }
@@ -2359,8 +2369,8 @@ for(const b of document.querySelectorAll("[data-go]")) b.addEventListener("click
 $("oddOut").addEventListener("click",e=>{ if(e.target.closest("[data-gostep]")) go(1); });
 $("next1").addEventListener("click",()=>go(2));
 for(const b of document.querySelectorAll("[data-cube]")) b.addEventListener("click",()=>{S.cube=b.dataset.cube;paintCube();changed();});
-$("bTemplate").addEventListener("click",()=>{S.gear=clone(TEMPLATE.gear);S.r4=false;if(!S.cls){S.cls="Kanna";fillChar();}applyAll();$("exNote").style.display="";say("Example gear loaded.");});
-$("bReset").addEventListener("click",()=>{S.gear=blankGear();S.r4=false;applyAll();$("exNote").style.display="none";say("Gear cleared. Pick your items and lines.");});
+$("bTemplate").addEventListener("click",()=>{S.gear=clone(TEMPLATE.gear);S.gear.medal=medalGear(S.medal);S.r4=false;if(!S.cls){S.cls="Kanna";fillChar();}applyAll();$("exNote").style.display="";say("Example gear loaded.");});
+$("bReset").addEventListener("click",()=>{S.gear=blankGear();S.medal="";S.gear.medal=medalGear("");S.r4=false;applyAll();$("exNote").style.display="none";say("Gear cleared. Pick your items and lines.");});
 
 const enc=st=>btoa(unescape(encodeURIComponent(JSON.stringify(st)))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
 const dec=t=>{t=t.trim();const m=t.match(/#g=([A-Za-z0-9_\-+\/=]+)/);if(m)t=m[1];t=t.replace(/-/g,"+").replace(/_/g,"/");while(t.length%4)t+="=";return JSON.parse(decodeURIComponent(escape(atob(t))));};
@@ -2463,6 +2473,7 @@ function paintQuanah(){ const q=QM(); $("qOn").checked=q; fillCd();
  document.querySelector(".rkrow").hidden=q; if(q) $("rkCard").hidden=true; else paintRank();
  const im=$("shotImg"); if(!im.dataset.n) im.dataset.n=im.getAttribute("src"); im.src=q?im.dataset.q:im.dataset.n; im.alt=q?"Maple Scouter Stat Efficiency panel with Detail Eff. circled and arrows on Boss Damage, Attack, Attack%, Critical Dmg, Ignore Dff(380), STR, STR%, DEX, DEX% and All Stat%":"Maple Scouter Stat Efficiency panel with Detail Eff. circled and arrows on Boss Damage, M.Attack%, Critical Dmg, Ignore Dff(380), INT%, LUK% and All Stat%"; }
 $("qOn").addEventListener("change",e=>{ S.quanah=e.target.checked; quanahGear(S.quanah); paintCube(); paintQuanah(); changed(); });
+$("medalSel").addEventListener("change",e=>{ const n=MEDALS[e.target.value]?e.target.value:""; S.medal=n; S.gear.medal=medalGear(n); changed(); fillFlames(true); });
 $("farmOn").addEventListener("change",e=>{ S.farm.on=e.target.checked; $("farmBody").hidden=!S.farm.on; if(S.farm.on&&!S.farm.dmg) $("farmDmg").focus(); changed(); paintFarm(); });
 for(const [id,k] of [["farmDmg","dmg"],["farmNrm","nrm"]]){
  $(id).addEventListener("input",e=>{ S.farm[k]=e.target.value.normalize("NFKC").replace(/[^0-9.]/g,"").slice(0,7); changed(); paintFarm(); });
