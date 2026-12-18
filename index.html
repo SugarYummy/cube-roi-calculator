@@ -151,6 +151,7 @@ table.sc{width:100%;border-collapse:collapse}
 .fls{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}.fls small{display:block;color:var(--muted);font-size:11px;font-weight:400}
 @media(max-width:700px){.flhd{display:none}.flr{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-areas:"n n" "a b" "c d" "s s"}.fln{grid-area:n}.flr .fl0{grid-area:a}.flr .fl1{grid-area:b}.flr .fl2{grid-area:c}.flr .fl3{grid-area:d}.flr .fl4,.flr .fl5,.flr .fl6{grid-column:auto}.flr label>span{display:block;font-size:11.5px;color:var(--muted);margin-bottom:3px}.fls{grid-area:s;text-align:left}}
 .cl i.Fl,i.Fl{background:var(--accent);color:#1d1206}
+.flauto{margin:0 0 10px;padding:10px 14px;border:1px solid var(--line);border-radius:10px;font-size:14px;line-height:1.5;color:var(--muted)}.flauto b{color:var(--fg)}
 .flinfo{display:flex;flex-direction:column;gap:3px;background:var(--sunk);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:12px;font-size:13.5px}.flinfo span{color:var(--muted)}.flinfo b{color:var(--fg)}
 .flcmp{margin:-6px 0 14px;padding:9px 12px;border-radius:10px;border:1px solid color-mix(in oklab,var(--accent) 45%,var(--line));background:color-mix(in oklab,var(--accent) 8%,transparent);font-size:14px}.flcmp b{color:var(--fg)}
 .mpsec{margin-top:18px}.mphd{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;margin:0 0 8px}.mphd b{font-size:16px}.mphd span{color:var(--muted);font-size:13px}
@@ -170,12 +171,15 @@ table.sc{width:100%;border-collapse:collapse}
  .tt.mpt td[data-l]{order:0;grid-column:auto}}
 .qrow{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;margin:0 0 14px}.qsub{font-size:13px}
 .biggrid{display:grid;grid-template-columns:repeat(3,minmax(0,250px));gap:8px 14px}
+.farmgrid{grid-template-columns:repeat(2,minmax(0,330px))}.bigi.fmi>span:first-child{width:180px}
+.fltg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:8px 0 6px}.fltg>span{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--sunk);font-size:14px;color:var(--fg)}.fltg>span b{font-variant-numeric:tabular-nums}.fltg>span.off{color:var(--muted)}
+@media(max-width:900px){.fltg{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:420px){.fltg{grid-template-columns:minmax(0,1fr)}}
 .bigi{display:flex;align-items:center;gap:10px;background:var(--sunk);border:1px solid var(--line);border-radius:10px;padding:6px 8px 6px 12px}
 .bigi>span:first-child{font-weight:600;white-space:nowrap;width:88px;flex:none}.bigi input{flex:1;min-width:0;padding:6px 8px;font-size:15px;text-align:right}.bigi .fdw{flex:1;min-width:0;max-width:none}
 .ghostu{visibility:hidden}   /* same width as the % sign, so both boxes line up */
 .bigest{margin:10px 0 0;font-size:14px;color:var(--muted);line-height:1.45}.bigest[hidden]{display:none}.bigest b{color:var(--fg)}.bigest .big1{font-size:15px}
 .bigout{margin:10px 0 0;font-size:14px;color:var(--muted);line-height:1.45}.bigout b{color:var(--fg)}.bigout.warn{color:var(--warn,#f2b632)}
-@media(max-width:820px){.biggrid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:820px){.biggrid,.farmgrid{grid-template-columns:minmax(0,1fr)}}
 .rtools label[hidden]{display:none}
 .how{margin-top:16px;padding:0}.how summary{cursor:pointer;padding:14px 18px;font-weight:700;font-size:16px;list-style-position:inside}
 .how ul{margin:0;padding:0 18px 16px 36px;display:grid;gap:7px;font-size:14px;color:var(--muted);line-height:1.5}.how b{color:var(--fg)}.how a{color:var(--link,#5aa9ff)}
@@ -504,6 +508,20 @@ footer{color:var(--muted);font-size:13px;margin-top:14px;display:grid;gap:2px}fo
     <p class="bigout" id="bigOut" role="status"></p>
    </div>
   </div>
+  <div class="cdbox" id="farmBox">
+   <div class="cdtop">
+    <label class="sw"><input type="checkbox" id="farmOn"><span class="swt" aria-hidden="true"></span>Farming build</label>
+    <span class="muted bigsub">Pick upgrades for mobbing instead of bossing</span>
+   </div>
+   <div id="farmBody" hidden>
+    <p class="cdnote">Boss Damage and Ignore Defense don't help on normal monsters, so they count as 0. Damage still works on them. Type these 2 from your stat window so Damage lines get the right value.</p>
+    <div class="biggrid farmgrid">
+     <label class="bigi fmi"><span>Damage</span><span class="fdw"><input id="farmDmg" inputmode="decimal" placeholder="84.5" autocomplete="off" maxlength="8"><span>%</span></span></label>
+     <label class="bigi fmi"><span>Normal Enemy Damage</span><span class="fdw"><input id="farmNrm" inputmode="decimal" placeholder="304" autocomplete="off" maxlength="8"><span>%</span></span></label>
+    </div>
+    <p class="bigout" id="farmOut" role="status"></p>
+   </div>
+  </div>
   <div class="foot"><span class="muted" id="s1msg"></span><button class="btn accent big" id="next1" type="button">Next: your gear →</button></div>
  </section>
 
@@ -532,7 +550,7 @@ footer{color:var(--muted);font-size:13px;margin-top:14px;display:grid;gap:2px}fo
  </section>
 
  <section class="panel step" id="step3">
-  <div class="stephead"><div><h2>Step 3: What to cube next <span class="chip" id="cubeNote"></span></h2><p id="sortNote">Best value per cube is at the top. Tap a row to see its auto-reroll targets.</p></div></div>
+  <div class="stephead"><div><h2>Step 3: What to cube next <span class="chip" id="cubeNote"></span> <span class="chip" id="farmChip" hidden>Farming</span></h2><p id="sortNote">Best value per cube is at the top. Tap a row to see its auto-reroll targets.</p></div></div>
   <div id="oddOut"></div>
   <div id="out"></div>
   <p class="note">This tool might have mistakes. Use it at your own risk.</p>
@@ -549,7 +567,8 @@ footer{color:var(--muted);font-size:13px;margin-top:14px;display:grid;gap:2px}fo
    <li><b>Mesos:</b> Heroic world prices. Bright 22M and Glowing 12M each, plus the meso fee each cube use charges (20 × item level²). The 25% off Cash Shop cube sale turns on by itself on sale days.</li>
    <li><b>Before &amp; After image:</b> in step 2, click <b>Save current gear</b> before you cube (keep as many saves as you like). <b>Make image</b> compares any save with another save or your current gear, ready to copy into Discord.</li>
    <li><b>Budget plan:</b> type your mesos (Mesos mode) or your cubes (Cubes mode). It cubes each item in list order until it hits the target, 4,000 times, and shows how far you get most of the time. Turn it off with the Budget plan box above the list.</li>
-   <li><b>Quanah World:</b> turn it on in step 1 (saved per character). There are no mesos or cubes, so every reroll counts as 20 Quanah Crystals with Black / Bright odds. Inspector's Mapae (Lv. 160) costs 4 Mapae Fragments per reroll and gets its own section with a fragment planner. Auto-reroll targets are hidden since Quanah doesn't have auto-reroll.</li>
+   <li><b>Farming build:</b> turn it on in step 1 to pick upgrades for mobbing. Boss Damage and Ignore Defense count as 0, and Damage is valued against normal monsters using your Damage and Normal Enemy Damage.</li>
+   <li><b>Quanah World:</b> turn it on in step 1 (saved per character). There are no mesos or cubes, so every reroll counts as 20 Quanah Crystals with Black / Bright odds. Inspector's Mapae (Lv. 160) costs 4 Mapae Fragments per reroll and gets its own section with a fragment planner. Since v.273, Quanah has auto-reroll and auto flame too, so rows show what to set.</li>
    <li><b>Quanah flames:</b> type each item's flame in step 2 (main stat, secondary stat, ATT and All Stats %, the only lines that change damage). Black Rebirth Flame uses Eternal Flame odds (tier 4/5/6/7 = 29/45/25/1%, 4 lines, you keep the better one) and costs 10 Quanah Crystals. Flames and potentials are ranked together by FD per crystal. Weapon flames also count Boss and Damage lines, and their ATT line is a % of the weapon's base ATT, so type that too.</li>
    <li><b>Quanah gear:</b> step 2 also lists Libae's Supercharged gear (Lv. 160) and the [Hologram] pitched items, so you can wear a normal and a [Hologram] Endless Terror or Source of Suffering together. Turning Quanah on puts on the Libae's Supercharged set and the Princess No secondary (turning it off puts your old items back). [Hologram] gear expires in 3 days, so it's hidden from the upgrade list unless you turn on <b>Show [Hologram] gear</b>.</li>
    <li><b>Base stat over 9,999 (Quanah):</b> Maple Scouter won't take a Base Value over 9,999. Put 9999 there, turn on Quanah World and the Base switch in step 1, and type your real Base Value and % Value. Your stat % and All Stat % values get fixed to match.</li>
@@ -790,7 +809,7 @@ function syncZero(){ if(!zeroMirror()) return false; const w=S.gear.weapon, n=[w
  if(JSON.stringify(S.gear.secondary)===JSON.stringify(n)) return false; S.gear.secondary=n; return true; }
 // the weapon's potentials count twice while the Lapis copies them (13/10/10 -> 13/13/10 Magic ATT = +6%, not +3%)
 function slotP(slot,P){ if(!(slot.id==="weapon"&&zeroMirror())) return P; const D={...P};
- for(const k of ["boss","att","stat","statp","crit","sec","secp","allp"]) D[k]*=2; D.ied=v=>P.ied(100*(1-Math.pow(1-v/100,2))); return D; }
+ for(const k of ["boss","bossV","dmg","att","stat","statp","crit","sec","secp","allp"]) if(D[k]!=null) D[k]*=2; D.ied=v=>P.ied(100*(1-Math.pow(1-v/100,2))); if(P.iedV) D.iedV=v=>P.iedV(100*(1-Math.pow(1-v/100,2))); return D; }
 const NOPOT=new Set(["Genesis Badge","Crystal Ventus Badge","[Hologram] Genesis Badge"]);   // can't have potentials
 const noPot=id=>NOPOT.has(S.gear[id][4]);
 // you can't wear 2 of the same ring, or 2 of the same pendant (Gollux pendants are fine)
@@ -940,6 +959,8 @@ function bigNums(){ const b=S.big; if(!b||!b.on||HPM()||!QM()) return null; cons
 function bigFix(f){ const n=bigNums(); if(!n||!(n.B>BIGCAP)||n.pv==null||!(f>0)) return null;
  const m=(100+n.pv)/100, D=Math.floor(n.B*m+1e-9)-Math.floor(BIGCAP*m+1e-9), U=BIGCAP/f;
  return {statp:n.B/(U+D),q:U/(U+D)}; }
+const farmOn=()=>!!(S.farm&&S.farm.on);
+function farmDmgV(){ const d=parseFloat(S.farm.dmg), n=parseFloat(S.farm.nrm); return isFinite(d)&&isFinite(n)&&100+d+n>0?100/(100+d+n):null; }
 function perValues(){
  const g=id=>{const b=S.scout[id]&&S.scout[id][2];return (typeof b==="number"&&isFinite(b))?b:null};
  const P={boss:g("boss")||0,att:g("att")||0,stat:g("stat")||0,statp:g("statp")||0,crit:g("crit")||0,sec:g("sec")||0,secp:g("secp")||0,thirdp:XEN()?(g("thirdp")||0):0};
@@ -951,6 +972,9 @@ function perValues(){
  const r=g("ied")||0;
  P.ied=v=>r?fdFrom("ied",r,v):0;
  P.iedNow = r?(1-r)*100:null;
+ // Farming build: Boss Damage and IED do nothing on normal monsters. Damage adds to 100 + Damage + Normal Enemy Damage.
+ const fm=farmOn(), fd=fm?farmDmgV():null; P.farm=fm;
+ P.bossV=fm?0:P.boss; P.dmg=fd!=null?fd:P.boss; P.iedV=fm?(()=>0):P.ied;
  P.cd=cdFd;
  return P;
 }
@@ -963,7 +987,7 @@ function cdFd(t){ if(!cdActive()) return 0;
 function lineFd(c,v,P){
  switch(c){case "S":return v*P.statp;case "s":return v*P.secp;case "A":return v*P.allp;case "T":return v*P.att;
   case "X":return v*(P.thirdp||0);
-  case "B":case "D":return v*P.boss;case "C":return v*P.crit;case "I":return P.ied(v);case "F":return v*P.stat;case "f":return v*P.sec;}
+  case "B":return v*(P.bossV??P.boss);case "D":return v*(P.dmg??P.boss);case "C":return v*P.crit;case "I":return (P.iedV||P.ied)(v);case "F":return v*P.stat;case "f":return v*P.sec;}
  return 0;
 }
 function adjRate(e,prev,pool){
@@ -1132,7 +1156,7 @@ function presets(slot,cube,P){
 }
 const anyLine='<span class="pl any"><i class="O">-</i>Not selected</span>';
 function presetHtml(slot,cube,P){
- if(QM()) return "";   // Quanah World has no auto-reroll
+ // Quanah got auto-reroll in v.273 (Dec 16, 2026), so this shows there too (crystals, or fragments for the Mapae)
  const ps=presets(slot,cube,P); if(!ps) return ""; const cdHat=slot.kind==="hat"&&cdActive();
  return `<div class="ph"><b>Auto-reroll targets${cubeSel()==="both"?` (${CUBE[cube]})`:""}</b><span>Put these in the Target presets. When you hit one, tap it to update your gear.${["weapon","secondary","emblem"].includes(slot.kind)||cdHat?"":" Stop Upon Combat Power Increase also works here."}</span></div>
   ${["weapon","secondary","emblem"].includes(slot.kind)||cdHat?`<div class="cpwarn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.5"/></svg><span><b>Turn OFF Stop Upon Combat Power Increase!</b> ${cdHat?"Skill Cooldown doesn't raise Combat Power, so it won't stop on cooldown lines. Turn cooldown off on this hat if you only want stats.":(slot.kind==="emblem"?"Damage raises Combat Power way more than it's worth":"Boss and Damage raise Combat Power way more than they're worth")+", so it will stop on bad potentials."}</span></div>`:""}
@@ -1140,7 +1164,7 @@ function presetHtml(slot,cube,P){
    <span class="pn">${k+1}${k===0?' <em>Recommended</em>':""}</span>
    ${showOrder(x.pos.filter(c=>c!=="J0"),ps.prime).map(c=>{const L=ps.prime.has(c);return `<span class="pl"><i class="${L?"L":"U"}">${L?"L":"U"}</i>${esc(lineLabel(c))}</span>`;}).join("")}${anyLine.repeat(x.pos.filter(c=>c==="J0").length)}
    <span class="pm">1 in ${fmt(1/x.p)} · <b>+${x.gain.toFixed(3)}%</b></span></button>`).join("")}</div>
-  <div class="note" style="margin-top:6px">With ${ps.picked.length>1?`all ${ps.picked.length}`:"this"}: 1 in ${fmt(1/ps.up)} per cube, about <span data-p="${ps.up}" data-c="${cube}" data-lv="${+S.gear[slot.id][0]||0}"></span> ${cunit()} for <span class="qlab"></span>, <span data-r="${ps.roi/1000}" data-c="${cube}" data-lv="${+S.gear[slot.id][0]||0}"></span> <span class="mnote"></span>.</div>`;
+  <div class="note" style="margin-top:6px">With ${ps.picked.length>1?`all ${ps.picked.length}`:"this"}: 1 in ${fmt(1/ps.up)} per ${QM()?"reroll":"cube"}, about <span data-p="${ps.up}" data-c="${cube}" data-lv="${+S.gear[slot.id][0]||0}" data-u="${uPer(slot.id)}"></span> ${isMapae(slot.id)?"fragments":cunit()} for <span class="qlab"></span>, <span data-r="${ps.roi/1000}" data-c="${cube}" data-lv="${+S.gear[slot.id][0]||0}" data-u="${uPer(slot.id)}"></span> <span class="${isMapae(slot.id)?"mlabF":"mnote"}"></span>.</div>`;
 }
 const fdFmt=v=>v>=100?v.toFixed(0):v>=1?v.toFixed(2):v>=0.001?v.toFixed(3):v>0?v.toPrecision(2):"0";
 function paintNums(root){
@@ -1885,10 +1909,10 @@ const ATTSHOT="data:image/webp;base64,UklGRmhqAABXRUJQVlA4IFxqAACQTAGdASpUAZoBPl
 const WATT={lo:{4:.22,5:.3025,6:.3993,7:.512435},hi:{4:.264,5:.363,6:.47916,7:.614922}};   // Lv 160-199 / Lv 200+ (flame-advantaged)
 // score = main stat + secondary x rS + ATT x rA + All Stats % x rL (+ Boss/Damage % x rB on weapons), all in main stat points. Returns [[score,p],...] highest first.
 function flameDist(lvl,R,wBase){
- const key=[lvl,R.rS,R.rA,R.rL,R.rB,wBase||0].join("|"); if(flCache.has(key)) return flCache.get(key);
+ const key=[lvl,R.rS,R.rA,R.rL,R.rB,R.rD,wBase||0].join("|"); if(flCache.has(key)) return flCache.get(key);
  const b1=fb1(lvl), b2=fb2(lvl), lin=x=>FTIER.map(([t])=>x*t), W=lvl>=200?WATT.hi:WATT.lo;
  // the lines that matter: main, secondary, main+secondary, main+other x2, secondary+other x2, your ATT, All Stats (+ Boss, Damage on weapons). The other 10 do nothing.
- const per=[lin(b1),lin(b1*R.rS),lin(b2*(1+R.rS)),lin(b2),lin(b2),lin(b2*R.rS),lin(b2*R.rS),wBase?FTIER.map(([t])=>Math.ceil(wBase*W[t])*R.rA):lin(R.rA),lin(R.rL),...(wBase?[lin(2*R.rB),lin(R.rB)]:[])];
+ const per=[lin(b1),lin(b1*R.rS),lin(b2*(1+R.rS)),lin(b2),lin(b2),lin(b2*R.rS),lin(b2*R.rS),wBase?FTIER.map(([t])=>Math.ceil(wBase*W[t])*R.rA):lin(R.rA),lin(R.rL),...(wBase?[lin(2*R.rB),lin(R.rD)]:[])];
  const m=new Map(), tot=nCr(per.length+10,4);
  const go=(start,picked)=>{ const k=picked.length, w=nCr(10,4-k)/tot;
   let dist=[[0,1]]; for(const i of picked){ const nd=[]; for(const [v,p] of dist) FTIER.forEach(([,pt],ti)=>nd.push([v+per[i][ti],p*pt])); dist=nd; }
@@ -1899,8 +1923,8 @@ function flameDist(lvl,R,wBase){
 }
 const flNum=v=>{ const n=parseFloat(v); return isFinite(n)?n:0; };
 const flEntered=id=>{ const g=S.flame&&S.flame[id]; return !!g&&g.slice(0,6).some(v=>v!=="")&&(id!=="weapon"||flNum(g[6])>0); };   // weapon also needs its base ATT
-function flRatios(P){ return P.statf>0?{rS:P.secf/P.statf,rA:P.atkf/P.statf,rL:P.allp/P.statf,rB:P.boss/P.statf}:null; }
-const flScore=(g,R)=>flNum(g[0])+flNum(g[1])*R.rS+flNum(g[2])*R.rA+flNum(g[3])*R.rL+(flNum(g[4])+flNum(g[5]))*R.rB;   // [4],[5] = weapon Boss / Damage %
+function flRatios(P){ return P.statf>0?{rS:P.secf/P.statf,rA:P.atkf/P.statf,rL:P.allp/P.statf,rB:(P.bossV??P.boss)/P.statf,rD:(P.dmg??P.boss)/P.statf}:null; }
+const flScore=(g,R)=>flNum(g[0])+flNum(g[1])*R.rS+flNum(g[2])*R.rA+flNum(g[3])*R.rL+flNum(g[4])*R.rB+flNum(g[5])*R.rD;   // [4],[5] = weapon Boss / Damage %
 const flEnteredAny=id=>{ const g=S.flame&&S.flame[id]; return !!g&&g.slice(0,6).some(v=>v!==""); };
 function flameAnalyze(id,P){
  const lvl=+S.gear[id][0]||0, R=flRatios(P); if(!lvl||!R||!flEntered(id)) return null;
@@ -1918,9 +1942,41 @@ function flameAnalyze(id,P){
  const lo=cheap.t.F, hi=Math.max(last.t.F,best.t.F); for(let k=1;k<=6;k++){ const T=Math.round(lo+(hi-lo)*k/6), c=asc.find(x=>x.t.F>=T); if(c) show.add(c); }
  return {...base,best,cheap,targets:[...show].sort((a,b)=>a.t.F-b.t.F)};
 }
+// weapon part of the score formula: Boss and Damage share a value, unless farming splits them
+const bdTxt=R=>Math.abs(R.rB-R.rD)<1e-12?` + (Boss + Damage %) × ${sig(R.rB,R.rB<10?1:0)}`:R.rB>0?` + Boss % × ${sig(R.rB,R.rB<10?1:0)} + Damage % × ${sig(R.rD,R.rD<10?1:0)}`:` + Damage % × ${sig(R.rD,R.rD<10?1:0)}`;
+// Weapon auto flame: the game has 4 rows (a stat and a number, like "Attack Power 118") and stops when every row is met,
+// counting each stat's total. Pick up to 4 rows so that everything it stops on reaches score T, with the best chance.
+const flAutoCache=new Map();
+function flAutoTargets(lvl,R,wBase,T){
+ const key=[lvl,R.rS,R.rA,R.rL,R.rB,R.rD,wBase,T].join("|"); if(flAutoCache.has(key)) return flAutoCache.get(key);
+ const b1=fb1(lvl), b2=fb2(lvl), W=lvl>=200?WATT.hi:WATT.lo;
+ // lines that matter, as [main, secondary, ATT, All Stats %, Boss %, Damage %] per tier: same 11 as flameDist (+10 that do nothing)
+ const L=[[b1,0,0,0,0,0],[0,b1,0,0,0,0],[b2,b2,0,0,0,0],[b2,0,0,0,0,0],[b2,0,0,0,0,0],[0,b2,0,0,0,0],[0,b2,0,0,0,0],null,[0,0,0,1,0,0],[0,0,0,0,2,0],[0,0,0,0,0,1]];
+ const vec=(i,t)=>L[i]?L[i].map(x=>x*t):[0,0,Math.ceil(wBase*W[t]),0,0,0];
+ const tot=nCr(L.length+10,4), G=new Map(); let good=0;
+ const go=(start,picked)=>{ const w=nCr(10,4-picked.length)/tot; let dist=[[[0,0,0,0,0,0],1]];
+  for(const i of picked){ const nd=[]; for(const [v,p] of dist) for(const [t,pt] of FTIER){ const a=vec(i,t); nd.push([v.map((x,j)=>x+a[j]),p*pt]); } dist=nd; }
+  for(const [v,p0] of dist){ const p=p0*w, sc=v[0]+v[1]*R.rS+v[2]*R.rA+v[3]*R.rL+v[4]*R.rB+v[5]*R.rD, k=[v[0],v[2],v[3],v[4],v[5]].join(",");
+   if(sc>=T-1e-9) good+=p; const g=G.get(k); if(g){ g.p+=p; if(sc<g.min) g.min=sc; } else G.set(k,{v:[v[0],v[2],v[3],v[4],v[5]],p,min:sc}); }
+  if(picked.length<4) for(let i=start;i<L.length;i++) go(i+1,[...picked,i]); };
+ go(0,[]);
+ const gs=[...G.values()].sort((a,b)=>b.v[0]-a.v[0]), vals=d=>[...new Set(gs.map(g=>g.v[d]))].sort((a,b)=>a-b);
+ let best=null;
+ for(const a of vals(1)) for(const l of vals(2)) for(const bo of vals(3)) for(const dm of vals(4)){
+  const n0=(a>0)+(l>0)+(bo>0)+(dm>0); if(n0>4) continue;
+  let acc=0, mn=Infinity;
+  for(let i=0;i<gs.length;i++){ const g=gs[i]; if(g.v[1]<a||g.v[2]<l||g.v[3]<bo||g.v[4]<dm) continue;
+   acc+=g.p; if(g.min<mn) mn=g.min;
+   let j=i+1; while(j<gs.length&&(gs[j].v[1]<a||gs[j].v[2]<l||gs[j].v[3]<bo||gs[j].v[4]<dm)) j++;
+   const m=j<gs.length?(gs[j].v[0]<g.v[0]?g.v[0]:null):0;   // a row on main stat at this value (0 = no row)
+   if(m===null) continue; const n=n0+(m>0); if(!n||n>4||mn<T-1e-9) continue;
+   if(!best||acc>best.p+1e-12||(Math.abs(acc-best.p)<=1e-12&&n<best.n)) best={p:acc,n,rows:[["m",m],["a",a],["l",l],["b",bo],["d",dm]].filter(x=>x[1]>0)}; }
+ }
+ const out=best?{...best,cover:good>0?best.p/good:0}:null; if(flAutoCache.size>20) flAutoCache.clear(); flAutoCache.set(key,out); return out;
+}
 function flameResults(P){ return flameOn()&&P.statf>0&&P.atkf>0?FLAMEABLE.filter(id=>SID[id]&&+S.gear[id][0]>0).map(id=>flameAnalyze(id,P)).filter(Boolean):[]; }
 
-// Inspector's Mapae planner (Quanah): no auto-reroll, so you check each reroll yourself. Shows the average fragments and time to hit,
+// Inspector's Mapae planner (Quanah): auto-reroll targets sit above it. Shows the average fragments and time to hit,
 // your chance with the fragments you have, and a few good places to stop.
 let MPCTX=null;
 const hrsFmt=h=>!isFinite(h)?"∞":h<=0?"now":h<1/60?"under 1 min":h<1?`${Math.round(h*60)} min`:h<48?`${sig(h,h<10?1:0)} h`:`${sig(h/24,h<240?1:0)} days`;
@@ -1928,7 +1984,7 @@ const pctFmt=f=>f>=.995?">99%":f<.005?(f>0?"<1%":"0%"):Math.round(f*100)+"%";
 function mapaeHtml(r){
  MPCTX={targets:r.targets,best:r.best,cheap:r.cheap};
  return `<div class="mplan">
-  <div class="mph"><b>Plan your Mapae Fragments</b><span>Quanah has no auto-reroll, so check each reroll and stop when you hit one of these.</span></div>
+  <div class="mph"><b>Plan your Mapae Fragments</b><span>How many fragments each target takes. The auto-reroll targets above stop on these for you.</span></div>
   <div class="mpin"><label class="bigi mpi"><span>Fragments I have</span><input id="mpHave" inputmode="numeric" placeholder="0" autocomplete="off" maxlength="11" value="${S.mapae.have?fmt(+S.mapae.have):""}"></label>
    <label class="bigi mpi"><span>Fragments per hour</span><input id="mpRate" inputmode="decimal" placeholder="0" autocomplete="off" maxlength="8" value="${esc(S.mapae.rate)}"></label></div>
   <div class="mpcards" id="mpCards"></div>
@@ -1956,15 +2012,30 @@ function paintMapae(){
 const flLines=r=>{ const g=S.flame[r.slot.id], lab=[MSN(),SS(),ATTN(),"All Stats","Boss Damage","Damage"], v=[0,1,2,3,4,5].map(k=>flNum(g[k]));
  const parts=v.map((x,k)=>x?`<span class="cl"><i class="Fl">F</i>${esc(lab[k])} +${fmt(x)}${k>=3?"%":""}</span>`:"").filter(Boolean);
  return parts.length?parts.join(""):'<span class="cl"><i class="Fl">F</i>No useful lines</span>'; };
-function flInfoHtml(r){ const R=r.R, M=esc(MSN());
- return `<div class="flinfo"><span><b>Black Rebirth Flame:</b> 10 Quanah Crystals each. Keep whichever is better, so you never go down.</span>
-  <span>Your flame score now: <b>${fmt(Math.round(r.s0))}</b>. Score = ${M} + ${esc(ATTN())} × ${sig(R.rA,R.rA<10?1:0)} + All Stats % × ${sig(R.rL,R.rL<10?1:0)} + ${esc(SS())} × ${sig(R.rS,2)}${r.slot.id==="weapon"?` + (Boss + Damage %) × ${sig(R.rB,R.rB<10?1:0)}`:""}.</span>
+function flAutoHtml(r,T){
+ const g=S.flame.weapon, wb=flNum(g[6]), A=T?flAutoTargets(r.lvl,r.R,wb,T):null;
+ if(!A) return `<div class="flauto">No auto targets reach ${T?`score ${fmt(T)}+`:"a higher score"}. Flame the weapon by hand and keep the higher score.</div>`;
+ const nm={m:MSN(),a:ATTN()==="Magic ATT"?"Magic ATT":"Attack Power",l:"All Stats %",b:"Boss Damage",d:"Damage"};
+ const rows=A.rows.map(([k,v])=>`<span>${esc(nm[k])}<b>${fmt(v)}</b></span>`).join("")+'<span class="off">Not selected</span>'.repeat(4-A.rows.length);
+ return `<div class="flauto"><b>Auto flame targets:</b> put these in the 4 rows. It stops only on flames with score <b>${fmt(T)}+</b>.
+  <div class="fltg">${rows}</div>1 in ${fmt(1/A.p)} flames, about <span data-p="${A.p}" data-c="bright" data-lv="${r.lvl}" data-u="${QFL}"></span> crystals for <span class="qlab"></span>. It catches ${Math.round(A.cover*100)}% of the flames that reach ${fmt(T)}+.</div>`; }
+function flInfoHtml(r){ const R=r.R, M=esc(MSN()), pt=pickT(r), bt=pt&&pt.t&&pt.t.F;
+ // Black Rebirth Flame keeps the better result, so stopping on every Combat Power increase is safe
+ // Combat Power values flames like the bossing score (Boss and Damage share one pool), so its stop catches every upgrade.
+ // Farming: Boss does nothing on mobs but still raises Combat Power, so the stop misses most upgrades. Use targets there.
+ const goal=bt?` until it reaches <b>${fmt(bt)}+</b>`:"";
+ const farmW=r.slot.id==="weapon"&&r.R.rB===0&&farmOn();
+ const auto=farmW
+  ?`<div class="cpwarn" style="margin:0 0 10px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.5"/></svg><span><b>Turn OFF Stop Upon Combat Power Increase!</b> Boss raises Combat Power but does nothing when farming, so it stops on the wrong flames.</span></div>${flAutoHtml(r,bt)}`
+  :`<div class="flauto"><b>Auto flame:</b> turn <b>ON</b> Stop Upon Combat Power Increase. It stops on every upgrade, and that's safe here because Black Rebirth Flame keeps the better one.${r.slot.id==="weapon"?" Combat Power counts Boss a little more than real damage, so check the score before you keep one.":""}${bt?` When it stops, check the new score and keep going${goal}.`:""}</div>`;
+ return auto+`<div class="flinfo"><span><b>Black Rebirth Flame:</b> 10 Quanah Crystals each. Keep whichever is better, so you never go down.</span>
+  <span>Your flame score now: <b>${fmt(Math.round(r.s0))}</b>. Score = ${M} + ${esc(ATTN())} × ${sig(R.rA,R.rA<10?1:0)} + All Stats % × ${sig(R.rL,R.rL<10?1:0)} + ${esc(SS())} × ${sig(R.rS,2)}${r.slot.id==="weapon"?bdTxt(R):""}.</span>
   ${r.slot.id==="weapon"?`<span>Weapon ${esc(ATTN())} lines give a % of the base ${esc(ATTN())} (${fmt(flNum(S.flame.weapon[6]))}), so each tier is worth more than on armor.</span>`:""}</div>`; }
 function renderResults(){
  if(step!==3) return;
  const P=perValues();
  $("oddOut").innerHTML=!missing().length&&oddValues().length?'<p class="s1warn" style="margin:0 0 10px">Some of your scouter values look wrong, so these results might be off. <button class="linkbtn" type="button" data-gostep="1">Check step 1</button></p>':"";
- $("sortNote").textContent=QM()?(S.sort==="cheap"?"Cheapest upgrade (fewest crystals) is at the top. Tap a row to see all its targets.":"Best value per crystal is at the top. Tap a row to see all its targets."):S.sort==="cheap"?`Cheapest upgrade (${MESO()?"fewest mesos":"fewest cubes"}) is at the top. Tap a row to see its auto-reroll targets.`:`Best value per ${MESO()?"meso":"cube"} is at the top. Tap a row to see its auto-reroll targets.`;
+ $("sortNote").textContent=QM()?(S.sort==="cheap"?"Cheapest upgrade (fewest crystals) is at the top. Tap a row to see its auto-reroll targets.":"Best value per crystal is at the top. Tap a row to see its auto-reroll targets."):S.sort==="cheap"?`Cheapest upgrade (${MESO()?"fewest mesos":"fewest cubes"}) is at the top. Tap a row to see its auto-reroll targets.`:`Best value per ${MESO()?"meso":"cube"} is at the top. Tap a row to see its auto-reroll targets.`;
  if(missing().length){$("out").innerHTML='<p class="note">Finish step 1 (scouter values) first.</p>';return;}
  const holoOff=QM()&&!S.showHolo, holoIds=QM()?SLOTS.filter(s=>isHolo(s.id)&&+S.gear[s.id][0]>0&&(s.id!=="ring4"||S.r4)).map(s=>s.id):[];
  const use=SLOTS.filter(s=>+S.gear[s.id][0]>0&&(s.id!=="ring4"||S.r4)&&!noPot(s.id)&&!(s.id==="secondary"&&zeroMirror())&&!(holoOff&&isHolo(s.id))), skip=SLOTS.filter(s=>s.id!=="ring4"&&!(+S.gear[s.id][0]>0));
@@ -2078,6 +2149,7 @@ function valid(st){
  if(st.reg!=="eu") st.reg="na";
  { const c=st.cd&&typeof st.cd==="object"?st.cd:{}, cs=Array.isArray(c.s)?c.s:[];
    st.cd={on:!!c.on,mod:!!c.mod,s:[0,1,2,3,4,5].map(i=>{const x=Array.isArray(cs[i])?cs[i]:[]; return [!!x[0],String(x[1]??"").replace(/[^0-9.]/g,"").slice(0,8)];})}; }
+ { const f=st.farm&&typeof st.farm==="object"?st.farm:{}, c=v=>String(v??"").replace(/[^0-9.]/g,"").slice(0,7); st.farm={on:!!f.on,dmg:c(f.dmg),nrm:c(f.nrm)}; }
  { const b=st.big&&typeof st.big==="object"?st.big:{}; st.big={on:!!b.on,base:String(b.base??"").replace(/[^0-9]/g,"").slice(0,7),pct:String(b.pct??"").replace(/[^0-9.]/g,"").slice(0,7),na:String(b.na??"").replace(/[^0-9]/g,"").slice(0,7)}; }
  if(st.gear.emblem&&st.gear.emblem[4]==="Class Emblem"&&EMB[st.cls]) st.gear.emblem[4]=EMB[st.cls];
  if(CLS[st.cls]) for(const id of ARMOR_SLOTS){ const a=armorName(st.gear[id][4],CLS[st.cls].g); if(a) st.gear[id][4]=a; }
@@ -2172,8 +2244,13 @@ function fillFlames(force){
 function paintFlScores(){
  const R=flRatios(perValues());
  for(const el of $("flRows").querySelectorAll(".fls")){ const id=el.dataset.s; el.innerHTML=id==="weapon"&&flEnteredAny(id)&&!flEntered(id)?'<span class="muted">base?</span>':!flEntered(id)?'<span class="muted">-</span>':R?`${fmt(Math.round(flScore(S.flame[id],R)))}<small>score</small>`:'<span class="muted">?</span>'; }
- $("flNote").innerHTML=R?`Score counts everything as ${esc(MSN())}: 1 ${esc(ATTN())} = ${sig(R.rA,R.rA<10?1:0)} ${esc(MSN())}, 1% All Stats = ${sig(R.rL,R.rL<10?1:0)} ${esc(MSN())}, 1 ${esc(SS())} = ${sig(R.rS,2)} ${esc(MSN())}, 1% Boss or Damage = ${sig(R.rB,R.rB<10?1:0)} ${esc(MSN())} (from your scouter values). For the weapon, also type its base ${esc(ATTN())}: the white number in the weapon's tooltip, like 295 in "${esc(ATTN())} +602 (295 +189 +118)". Not the one from your stat window.`:`Fill in the flat ${esc(ATTN())}, ${esc(MSN())} and ${esc(SS())} rows in step 1 to see scores.`;
+ $("flNote").innerHTML=R?`Score counts everything as ${esc(MSN())}: 1 ${esc(ATTN())} = ${sig(R.rA,R.rA<10?1:0)} ${esc(MSN())}, 1% All Stats = ${sig(R.rL,R.rL<10?1:0)} ${esc(MSN())}, 1 ${esc(SS())} = ${sig(R.rS,2)} ${esc(MSN())}, ${Math.abs(R.rB-R.rD)<1e-12?`1% Boss or Damage = ${sig(R.rB,R.rB<10?1:0)} ${esc(MSN())}`:R.rB>0?`1% Boss = ${sig(R.rB,R.rB<10?1:0)} ${esc(MSN())}, 1% Damage = ${sig(R.rD,R.rD<10?1:0)} ${esc(MSN())}`:`1% Damage = ${sig(R.rD,R.rD<10?1:0)} ${esc(MSN())} (Boss counts as 0 for farming)`} (from your scouter values). For the weapon, also type its base ${esc(ATTN())}: the white number in the weapon's tooltip, like 295 in "${esc(ATTN())} +602 (295 +189 +118)". Not the one from your stat window.`:`Fill in the flat ${esc(ATTN())}, ${esc(MSN())} and ${esc(SS())} rows in step 1 to see scores.`;
 }
+function fillFarm(){ $("farmOn").checked=S.farm.on; $("farmBody").hidden=!S.farm.on; $("farmDmg").value=S.farm.dmg; $("farmNrm").value=S.farm.nrm; paintFarm(); }
+function paintFarm(){ const on=farmOn(), v=farmDmgV(), P=perValues(); $("farmChip").hidden=!on;
+ const o=$("farmOut"); o.classList.toggle("warn",on&&v==null);
+ o.textContent=!on?"":v==null?"Type both to value Damage lines. Until then, Damage counts like Boss Damage."
+  :`1% Damage = ${v.toFixed(3)}% FD on normal monsters${P.boss>0?` (1% Boss Damage was ${P.boss.toFixed(3)}% on bosses)`:""}.`; }
 function fillBig(){ $("bigOn").checked=S.big.on; $("bigBody").hidden=!S.big.on; $("bigBase").value=S.big.base?(+S.big.base).toLocaleString("en-US"):""; $("bigPct").value=S.big.pct; $("bigNa").value=S.big.na?(+S.big.na).toLocaleString("en-US"):""; }
 // Estimated stat = floor(Base x (100 + %) / 100) + Not Applied, so the user can check it against the stat window
 function paintBigEst(n,st){ const e=$("bigEst"), na=S.big.na;
@@ -2194,7 +2271,7 @@ function paintBig(P){ const st=MSN(), box=$("bigBox"); box.hidden=HPM()||!QM(); 
 function fillCd(){ $("cdOn").checked=S.cd.on; $("cdBody").hidden=!S.cd.on;
  const mod=cdModOn(); $("cdModRow").hidden=!QM(); $("cdMod").checked=!!S.cd.mod; $("cdModNote").hidden=!mod;
  for(let k=1;k<=6;k++){ const x=S.cd.s[k-1], cb=$("cdk"+k), iv=$("cdv"+k); cb.checked=x[0]; iv.value=x[1]?`${(+x[1]).toFixed(3)}%`:""; iv.classList.toggle("off",!x[0]); } }
-function applyAll(){ fixLibae(); fillChar(); paintRank(); refreshRank(); fillScout(); fillCd(); fillBig(); paintQuanah(); fillFlames(true); for(const s of SLOTS) fillSlot(s); paintR4(); save(); updateStep1(); baStatus(); }
+function applyAll(){ fixLibae(); fillChar(); paintRank(); refreshRank(); fillScout(); fillCd(); fillBig(); fillFarm(); paintQuanah(); fillFlames(true); for(const s of SLOTS) fillSlot(s); paintR4(); save(); updateStep1(); baStatus(); }
 function say(t){ $("msg").textContent=t; setTimeout(()=>{if($("msg").textContent===t)$("msg").textContent="";},4500); }
 
 $("cdGrid").innerHTML=[1,2,3,4,5,6].map(k=>`<div class="cdi"><label><input type="checkbox" id="cdk${k}" data-k="${k}"><span class="cds">-${k}s</span></label><input class="cdv" id="cdv${k}" data-k="${k}" placeholder="FD %" inputmode="decimal" autocomplete="off" aria-label="Final Damage for -${k} seconds"></div>`).join("");
@@ -2346,6 +2423,10 @@ function paintQuanah(){ const q=QM(); $("qOn").checked=q; fillCd();
  document.querySelector(".rkrow").hidden=q; if(q) $("rkCard").hidden=true; else paintRank();
  const im=$("shotImg"); if(!im.dataset.n) im.dataset.n=im.getAttribute("src"); im.src=q?im.dataset.q:im.dataset.n; im.alt=q?"Maple Scouter Stat Efficiency panel with Detail Eff. circled and arrows on Boss Damage, Attack, Attack%, Critical Dmg, Ignore Dff(380), STR, STR%, DEX, DEX% and All Stat%":"Maple Scouter Stat Efficiency panel with Detail Eff. circled and arrows on Boss Damage, M.Attack%, Critical Dmg, Ignore Dff(380), INT%, LUK% and All Stat%"; }
 $("qOn").addEventListener("change",e=>{ S.quanah=e.target.checked; quanahGear(S.quanah); paintCube(); paintQuanah(); changed(); });
+$("farmOn").addEventListener("change",e=>{ S.farm.on=e.target.checked; $("farmBody").hidden=!S.farm.on; if(S.farm.on&&!S.farm.dmg) $("farmDmg").focus(); changed(); paintFarm(); });
+for(const [id,k] of [["farmDmg","dmg"],["farmNrm","nrm"]]){
+ $(id).addEventListener("input",e=>{ S.farm[k]=e.target.value.normalize("NFKC").replace(/[^0-9.]/g,"").slice(0,7); changed(); paintFarm(); });
+ $(id).addEventListener("change",e=>{ e.target.value=S.farm[k]; }); }
 $("bigOn").addEventListener("change",e=>{ S.big.on=e.target.checked; $("bigBody").hidden=!S.big.on; if(S.big.on&&!S.big.base) $("bigBase").focus(); changed(); });
 $("bigBase").addEventListener("input",e=>{ S.big.base=e.target.value.normalize("NFKC").replace(/[^0-9]/g,"").slice(0,7); changed(); });
 $("bigBase").addEventListener("change",e=>{ e.target.value=S.big.base?(+S.big.base).toLocaleString("en-US"):""; });
