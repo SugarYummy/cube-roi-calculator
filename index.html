@@ -73,6 +73,11 @@ a{color:var(--accent)}
 /* auto-reroll presets */
 .try{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:2px 0 10px}
 .tryh b{color:var(--fg);display:block;font-size:14px}.tryh span{font-size:12px}
+.fltry{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:2px 0 10px}
+.fltryrow{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr)) auto auto;gap:8px;align-items:end;margin-top:8px}
+.fltryrow label{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--muted);min-width:0}.fltryrow label span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fltryrow input{text-align:right;width:100%;height:40px}.fltryrow .trydiff{align-self:end;display:flex;align-items:center;justify-content:flex-end;height:40px}.fltryrow .flsave{align-self:end;height:40px}
+@media(max-width:900px){.fltryrow{grid-template-columns:repeat(2,minmax(0,1fr))}.fltryrow .trydiff{grid-column:1/-1;justify-content:flex-start;height:auto;text-align:left;min-width:0;white-space:normal;font-size:14px}.fltryrow .flsave{grid-column:1/-1}}
 .tryrow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto auto;gap:8px;align-items:center;margin-top:8px}
 .tryrow select{font-size:14px;color:var(--fg)}.tryrow select.J{color:var(--muted)}
 .trydiff{font-weight:700;font-size:15px;white-space:nowrap;min-width:150px;text-align:right;color:var(--muted)}.trydiff.up{color:var(--good)}.trydiff.down{color:#ff6b6f}
@@ -467,7 +472,7 @@ footer{color:var(--muted);font-size:13px;margin-top:14px;display:grid;gap:2px}fo
    <div>
     <div style="overflow-x:auto"><table class="sc"><thead><tr><th>Stat</th><th>Amount</th><th>Final Damage</th><th class="n">Per 1 point</th></tr></thead><tbody id="scBody"></tbody></table></div>
     <p class="note"><span class="req">*</span> Bosses with PDR: 380% (Example: Seren)</p>
-    <p class="note" id="s1fl" hidden><b>Quanah flames (optional):</b> also copy the flat rows (no %) for your ATT, main stat and secondary stat, amount 30. Flames in step 2 use these.</p>
+    <p class="note" id="s1fl" hidden><b>Flames (optional):</b> also copy the flat rows (no %) for your ATT, main stat and secondary stat, amount 30. Flames in step 2 use these.</p>
     <p class="s1warn" id="s1warn" role="status" hidden></p>
    </div>
    <figure class="shot" style="margin:0">
@@ -540,8 +545,8 @@ footer{color:var(--muted);font-size:13px;margin-top:14px;display:grid;gap:2px}fo
   <div class="ghd"><span>Slot</span><span>Item</span><span>Level</span><span>Line 1</span><span>Line 2</span><span>Line 3</span></div>
   <div id="gear"></div>
   <div class="flbox" id="flBox" hidden>
-   <div class="flt"><h3>Flames</h3><span class="chip">Quanah</span></div>
-   <p class="note">Quanah uses Black Rebirth Flames: 10 Quanah Crystals each, and you keep whichever is better. Type the green bonus numbers from each item (add up your lines, like INT and INT + LUK). Leave a row empty to skip it.</p>
+   <div class="flt"><h3>Flames</h3><span class="chip" id="flChip">Quanah</span></div>
+   <p class="note" id="flTop"></p>
    <div class="flhd" id="flHd"></div>
    <div id="flRows"></div>
    <p class="note" id="flNote"></p>
@@ -569,7 +574,7 @@ footer{color:var(--muted);font-size:13px;margin-top:14px;display:grid;gap:2px}fo
    <li><b>Budget plan:</b> type your mesos (Mesos mode) or your cubes (Cubes mode). It cubes each item in list order until it hits the target, 4,000 times, and shows how far you get most of the time. Turn it off with the Budget plan box above the list.</li>
    <li><b>Farming build:</b> turn it on in step 1 to pick upgrades for mobbing. Boss Damage and Ignore Defense count as 0, and Damage is valued against normal monsters using your Damage and Normal Enemy Damage.</li>
    <li><b>Quanah World:</b> turn it on in step 1 (saved per character). There are no mesos or cubes, so every reroll counts as 20 Quanah Crystals with Black / Bright odds. Inspector's Mapae (Lv. 160) costs 4 Mapae Fragments per reroll and gets its own section with a fragment planner. Since v.273, Quanah has auto-reroll and auto flame too, so rows show what to set.</li>
-   <li><b>Quanah flames:</b> type each item's flame in step 2 (main stat, secondary stat, ATT and All Stats %, the only lines that change damage). Black Rebirth Flame uses Eternal Flame odds (tier 4/5/6/7 = 29/45/25/1%, 4 lines, you keep the better one) and costs 10 Quanah Crystals. Flames and potentials are ranked together by FD per crystal. Weapon flames also count Boss and Damage lines, and their ATT line is a % of the weapon's base ATT, so type that too.</li>
+   <li><b>Flames:</b> type each item's flame in step 2 (main stat, secondary stat, ATT and All Stats %, the only lines that change damage). Raid boss gear uses Black Rebirth Flame odds (tier 4/5/6/7 = 29/45/25/1%, 4 lines, you keep the better one). In Quanah a flame costs 10 Quanah Crystals and is ranked with potentials by FD per crystal. In the main world a Bonus Stat reset costs 3,000,000 mesos, so flames are ranked with cubes in the meso view. Only flame-advantaged boss gear is counted there (not Gollux gear, Chaos Horntail Necklace, Meister Earring or Zero's weapon). Weapon flames also count Boss and Damage lines, and their ATT line is a % of the weapon's base ATT, so type that too.</li>
    <li><b>Quanah gear:</b> step 2 also lists Libae's Supercharged gear (Lv. 160) and the [Hologram] pitched items, so you can wear a normal and a [Hologram] Endless Terror or Source of Suffering together. Turning Quanah on puts on the Libae's Supercharged set and the Princess No secondary (turning it off puts your old items back). [Hologram] gear expires in 3 days, so it's hidden from the upgrade list unless you turn on <b>Show [Hologram] gear</b>.</li>
    <li><b>Base stat over 9,999 (Quanah):</b> Maple Scouter won't take a Base Value over 9,999. Put 9999 there, turn on Quanah World and the Base switch in step 1, and type your real Base Value and % Value. Your stat % and All Stat % values get fixed to match.</li>
    <li><b>Your data:</b> saved in your browser only. Copy link puts your gear in the link.</li>
@@ -821,12 +826,19 @@ function notAllowed(t){ const m=$("noModal"); $("noText").textContent=t; m.hidde
 const HOLO={ring:[["[Hologram] Endless Terror",200]],pendant:[["[Hologram] Source of Suffering",160]],eye:[["[Hologram] Magic Eyepatch",160]],face:[["[Hologram] Berserked",160]],
  earring:[["[Hologram] Commanding Force Earring",200]],belt:[["[Hologram] Dreamy Belt",200]],heart:[["[Hologram] Total Control",200]],badge:[["[Hologram] Genesis Badge",200]]};
 const LIBAE_ARM={hat:"Hat",top:"Top",bottom:"Pants",gloves:"Gloves",shoes:"Shoes",cape:"Cape",shoulder:"Shoulder Accessory"};
-const LIBAE_MAGE_W=["Spellsong Wand","Spellsong Staff","Shining Rod","Psy-limiter","Lucent Gauntlet","Treatise","Scepter","Celestial Light","Fan"];
 // your class's Libae weapon (mages): match the weapon type, like "Spirit Walker Fan" -> Fan, "Staff" -> Spellsong Staff
+// Libae's Supercharged weapon for each weapon type (GMS v273 sets on Hidden Street). Mostly the AbsoLab weapon names.
+const LIBAE_W={"Two-handed Sword":"Broad Saber","Two-handed Axe":"Broad Axe","Two-handed Hammer":"Broad Hammer","Saber":"Saber","Axe":"Axe","Hammer":"Bit Hammer",
+ "Spear":"Piercing Spear","Polearm":"Hellslayer","Ellaha":"Pile God","Bladecaster":"Bladecaster","Desperado":"Desperado","Katana":"Katana","Sword":"Sword","Gram":"Gram",
+ "Staff":"Spellsong Staff","Wand":"Spellsong Wand","Shining Rod":"Shining Rod","Spirit Walker Fan":"Fan","Psy-limiter":"Psy-limiter","Lucent Gauntlet":"Lucent Gauntlet",
+ "Memorial Staff":"Scepter","Celestial Light":"Celestial Light","Dominium":"Treatise",
+ "Bow":"Sureshot Bow","Crossbow":"Crossbow","Ancient Bow":"Ancient Bow","Dual Bowguns":"Dual Bowguns","Whispershot":"Whispershot",
+ "Guards":"Revenge Guard","Dagger":"Blade Lord","Cane":"Forked Cane","Chain":"Chain","Chakram":"Chakram","Ritual Fan":"Monster Ritual Fan","Energy Chain":"Whip Blade",
+ "Claw":"Blast Knuckle","Pistol":"Point Gun","Blast Cannon":"Blast Cannon","Soul Shooter":"Soul Shooter","Martial Brace":"Martial Brace"};
 function libaeWeapons(){ const C=CLS[S&&S.cls];
- if(C&&C.g==="Magician"){ const types=C.w.map(w=>w[0].replace(/^Destiny /,"")), hit=LIBAE_MAGE_W.filter(l=>types.some(t=>t===l||t.endsWith(" "+l)||l.endsWith(" "+t)||t.split(" ").pop()===l.split(" ").pop()));
-  if(hit.length) return hit; }
- return (C?C.g:jobGroup())==="Magician"?LIBAE_MAGE_W:null; }
+ if(C){ const hit=[...new Set(C.w.map(w=>LIBAE_W[String(w[0]).replace(/^(Destiny|Genesis) /,"")]).filter(Boolean))]; return hit.length?hit:null; }   // Zero has none
+ const g=jobGroup(), all=new Set(); for(const [gg,list] of CLASSES) if(gg===g) for(const [,w] of list) for(const x of w){ const l=LIBAE_W[String(x[0]).replace(/^(Destiny|Genesis) /,"")]; if(l) all.add(l); }
+ return all.size?[...all]:null; }
 function quanahItems(s){ if(!QM()) return []; const g=jobGroup()||"Magician", lw=libaeWeapons();
  const lib=LIBAE_ARM[s.list]?[[`Libae's Supercharged ${LIBAE_ARM[s.list]} (${g})`,160]]:s.list==="weapon"?(lw?lw.map(w=>[`Libae's Supercharged ${w}`,160]):[["Libae's Supercharged Weapon",160]]):[];
  return [...lib,...(HOLO[s.list]||[])]; }
@@ -1094,7 +1106,7 @@ const QFL=10;   // one Black Rebirth Flame = 10 Quanah Crystals
 const costPer=r=>QM()?(r.fl?QFL:isMapae(r.slot.id)?QFRAG:QCRY):1;
 const rc=r=>MESO()?price(r.cube,r.lvl):costPer(r);
 const rName=r=>itemName(r.slot)+(r.fl?" (flame)":"");
-const MESO=()=>S.unit==="mesos"&&!QM(), price=(c,l)=>cubePrice(c)+revealFee(+l||0);
+const MESO=()=>S.unit==="mesos"&&!QM(), price=(c,l)=>c==="flame"?FLMESO:cubePrice(c)+revealFee(+l||0);
 const sig=(x,d)=>String(+x.toFixed(d));
 const mesoFmt=n=>!isFinite(n)?"∞":n>=1e12?sig(n/1e12,n>=1e14?0:n>=1e13?1:2)+"T":n>=1e9?sig(n/1e9,n>=1e11?0:n>=1e10?1:2)+"B":n>=1e6?sig(n/1e6,n>=1e8?0:n>=1e7?1:2)+"M":fmt(Math.round(n));
 const cunit=()=>QM()?"crystals":MESO()?"mesos":"cubes";
@@ -1900,7 +1912,13 @@ function paintBudget(){
    4 different lines out of 19 (non-weapon pool). Single stat = tier x (1 per 20 levels, max 12), double stat = tier x (1 per 40 levels, 7 at Lv 250),
    ATT / Magic ATT = tier, All Stats = tier %. Only main stat, secondary stat, ATT (your type) and All Stats % change damage. */
 const FLAMEABLE=["weapon","hat","top","bottom","cape","gloves","shoes","belt","pend1","pend2","earring","face","eye"];   // no rings, shoulder, heart, badge, emblem, secondary
-const flameOn=()=>QM()&&!HPM()&&!XEN();
+const flameOn=()=>!HPM()&&!XEN();
+// Main world: a Bonus Stat reset costs 3,000,000 mesos, same odds as a Black Rebirth Flame, and you keep the better one.
+// Only flame-advantaged gear (boss gear: 4 lines, tiers 4-7) is modeled. Not flame-advantaged (wiki): Gollux gear,
+// (Chaos) Horntail Necklace, Sweetwater, crafted gear like Meister, and Zero's weapon (KMS changed it, GMS hasn't yet).
+const FLMESO=3e6, NOFLADV=new Set(["Meister Earring","Chaos Horntail Necklace"]);
+const flAdv=id=>{ const n=String(S.gear[id][4]||""); return !NOFLADV.has(n)&&!/Gollux/i.test(n)&&!(id==="weapon"&&S.cls==="Zero"); };
+const flSlot=id=>!!SID[id]&&+S.gear[id][0]>0&&(QM()||flAdv(id));
 const FTIER=[[4,.29],[5,.45],[6,.25],[7,.01]], fb1=l=>l>=230?12:Math.floor(l/20)+1, fb2=l=>l>=250?7:Math.floor(l/40)+1;
 const flCache=new Map();
 const nCr=(n,r)=>{ let x=1; for(let i=0;i<r;i++) x=x*(n-i)/(i+1); return x; };
@@ -1929,7 +1947,7 @@ const flEnteredAny=id=>{ const g=S.flame&&S.flame[id]; return !!g&&g.slice(0,6).
 function flameAnalyze(id,P){
  const lvl=+S.gear[id][0]||0, R=flRatios(P); if(!lvl||!R||!flEntered(id)) return null;
  const g=S.flame[id], s0=flScore(g,R), D=flameDist(lvl,R,id==="weapon"?flNum(g[6]):0), aM=P.statf;
- const base={slot:SID[id],fl:true,lvl,cube:"bright",s0,R,targets:[],best:null,cheap:null};
+ const base={slot:SID[id],fl:true,lvl,cube:QM()?"bright":"flame",s0,R,targets:[],best:null,cheap:null};
  const T0=Math.floor(s0+1e-9)+1, Tmax=Math.floor(D[0][0]+1e-9); if(T0>Tmax) return base;
  // chance to roll a score of at least T, for every whole score T
  const cand=[]; let acc=0, j=0;
@@ -1974,7 +1992,7 @@ function flAutoTargets(lvl,R,wBase,T){
  }
  const out=best?{...best,cover:good>0?best.p/good:0}:null; if(flAutoCache.size>20) flAutoCache.clear(); flAutoCache.set(key,out); return out;
 }
-function flameResults(P){ return flameOn()&&P.statf>0&&P.atkf>0?FLAMEABLE.filter(id=>SID[id]&&+S.gear[id][0]>0).map(id=>flameAnalyze(id,P)).filter(Boolean):[]; }
+function flameResults(P){ return flameOn()&&P.statf>0&&P.atkf>0?FLAMEABLE.filter(flSlot).map(id=>flameAnalyze(id,P)).filter(Boolean):[]; }
 
 // Inspector's Mapae planner (Quanah): auto-reroll targets sit above it. Shows the average fragments and time to hit,
 // your chance with the fragments you have, and a few good places to stop.
@@ -2019,6 +2037,17 @@ function flAutoHtml(r,T){
  const rows=A.rows.map(([k,v])=>`<span>${esc(nm[k])}<b>${fmt(v)}</b></span>`).join("")+'<span class="off">Not selected</span>'.repeat(4-A.rows.length);
  return `<div class="flauto"><b>Auto flame targets:</b> put these in the 4 rows. It stops only on flames with score <b>${fmt(T)}+</b>.
   <div class="fltg">${rows}</div>1 in ${fmt(1/A.p)} flames, about <span data-p="${A.p}" data-c="bright" data-lv="${r.lvl}" data-u="${QFL}"></span> crystals for <span class="qlab"></span>. It catches ${Math.round(A.cover*100)}% of the flames that reach ${fmt(T)}+.</div>`; }
+// Compare new flame: type it in to compare with the saved one, then save it without going back to step 2.
+function flTryHtml(r){ const id=r.slot.id, lab=[MSN(),SS(),ATTN(),"All Stats %",...(id==="weapon"?["Boss Damage %","Damage %"]:[])];
+ return `<div class="fltry" data-fl="${id}"><div class="tryh"><b>Compare new flame</b><span>Type its green numbers to compare with your flame now. Better? Save it as your flame.</span></div>
+ <div class="fltryrow" style="--n:${lab.length}">${lab.map((l,k)=>`<label><span>${esc(l)}</span><input data-k="${k}" inputmode="numeric" maxlength="5" autocomplete="off" placeholder="0" aria-label="New flame ${esc(l)}"></label>`).join("")}
+ <span class="trydiff" aria-live="polite"></span><button type="button" class="btn accent flsave" disabled>Save as my flame</button></div></div>`; }
+function flTryVals(box){ return [...box.querySelectorAll("input")].map(x=>x.value.normalize("NFKC").replace(/[^0-9]/g,"").slice(0,5)); }
+function paintFlTry(box){ const id=box.dataset.fl, P=perValues(), R=flRatios(P), el=box.querySelector(".trydiff"); if(!R) return;
+ const old=S.flame[id]||[], nw=flTryVals(box), typed=nw.some(v=>v!==""), g1=[0,1,2,3,4,5].map(k=>nw[k]??""), s0=flScore(old,R), s1=flScore(g1,R), d=(s1-s0)*P.statf;
+ el.className="trydiff"+(!typed?"":s1>s0+1e-9?" up":s1<s0-1e-9?" down":"");
+ el.textContent=!typed?"":`Score ${fmt(Math.round(s0))} → ${fmt(Math.round(s1))}, `+(s1>s0+1e-9?`+${d.toFixed(3)}% FD`:s1<s0-1e-9?"keep your old one":"same as now");
+ box.querySelector(".flsave").disabled=!typed; }
 function flInfoHtml(r){ const R=r.R, M=esc(MSN()), pt=pickT(r), bt=pt&&pt.t&&pt.t.F;
  // Black Rebirth Flame keeps the better result, so stopping on every Combat Power increase is safe
  // Combat Power values flames like the bossing score (Boss and Damage share one pool), so its stop catches every upgrade.
@@ -2027,8 +2056,8 @@ function flInfoHtml(r){ const R=r.R, M=esc(MSN()), pt=pickT(r), bt=pt&&pt.t&&pt.
  const farmW=r.slot.id==="weapon"&&r.R.rB===0&&farmOn();
  const auto=farmW
   ?`<div class="cpwarn" style="margin:0 0 10px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.5"/></svg><span><b>Turn OFF Stop Upon Combat Power Increase!</b> Boss raises Combat Power but does nothing when farming, so it stops on the wrong flames.</span></div>${flAutoHtml(r,bt)}`
-  :`<div class="flauto"><b>Auto flame:</b> turn <b>ON</b> Stop Upon Combat Power Increase. It stops on every upgrade, and that's safe here because Black Rebirth Flame keeps the better one.${r.slot.id==="weapon"?" Combat Power counts Boss a little more than real damage, so check the score before you keep one.":""}${bt?` When it stops, check the new score and keep going${goal}.`:""}</div>`;
- return auto+`<div class="flinfo"><span><b>Black Rebirth Flame:</b> 10 Quanah Crystals each. Keep whichever is better, so you never go down.</span>
+  :`<div class="flauto"><b>Auto flame:</b> turn <b>ON</b> Stop Upon Combat Power Increase. It stops on every upgrade, and that's safe here because you keep the better one.${r.slot.id==="weapon"?" Combat Power counts Boss a little more than real damage, so check the score before you keep one.":""}${bt?` When it stops, check the new score and keep going${goal}.`:""}</div>`;
+ return auto+`<div class="flinfo"><span>${QM()?"<b>Black Rebirth Flame:</b> 10 Quanah Crystals each.":"<b>Bonus Stat reset:</b> 3,000,000 mesos each, same odds as a Black Rebirth Flame."} Keep whichever is better, so you never go down.</span>
   <span>Your flame score now: <b>${fmt(Math.round(r.s0))}</b>. Score = ${M} + ${esc(ATTN())} × ${sig(R.rA,R.rA<10?1:0)} + All Stats % × ${sig(R.rL,R.rL<10?1:0)} + ${esc(SS())} × ${sig(R.rS,2)}${r.slot.id==="weapon"?bdTxt(R):""}.</span>
   ${r.slot.id==="weapon"?`<span>Weapon ${esc(ATTN())} lines give a % of the base ${esc(ATTN())} (${fmt(flNum(S.flame.weapon[6]))}), so each tier is worth more than on armor.</span>`:""}</div>`; }
 function renderResults(){
@@ -2044,24 +2073,26 @@ function renderResults(){
  // Quanah: Inspector's Mapae uses Mapae Fragments, so it gets its own section instead of the crystal list
  const mres=QM()?res.find(r=>isMapae(r.slot.id)&&pickT(r)):null;
  // Quanah flames: ranked with potentials by FD per crystal (a flame is 10 crystals, a potential reroll 20)
- const fres=flameResults(P).filter(r=>!(holoOff&&isHolo(r.slot.id))), sc=r=>(S.sort==="cheap"?pickT(r).p:pickT(r).roi)/rc(r);
+ // Main world: a reset costs mesos, so flames join the list in the meso view only (cubes and mesos don't compare)
+ const fall=flameResults(P).filter(r=>!(holoOff&&isHolo(r.slot.id))), flHid=!QM()&&!MESO()&&fall.length>0, fres=flHid?[]:fall, sc=r=>(S.sort==="cheap"?pickT(r).p:pickT(r).roi)/rc(r);
  const allR=[...res.filter(r=>r!==mres),...fres];
  const ok=allR.filter(r=>pickT(r)).sort((a,b)=>sc(b)-sc(a)||pickT(b).roi-pickT(a).roi), done=[...res,...fres].filter(r=>!pickT(r));
  const val=r=>pickT(r).roi/rc(r);
  const tail=(done.length?`<p class="maxed">Nothing better to aim for: ${done.map(d=>esc(rName(d))).join(", ")}.</p>`:"")+
   (skip.length?`<p class="maxed">Skipped (no level set): ${skip.map(s=>esc(s.name)).join(", ")}.</p>`:"")+
   (holoOff&&holoIds.length?`<p class="maxed">Hidden ([Hologram] gear expires in 3 days): ${holoIds.map(id=>esc(itemName(SID[id]))).join(", ")}.</p>`:"")+
+  (flHid?`<p class="maxed">Flames cost mesos (3M per reset), so they only show in the meso view. <button type="button" class="linkbtn" data-unit="mesos">Show in mesos</button></p>`:"")+
   (flameOn()&&FLAMEABLE.some(flEntered)&&!(P.statf>0&&P.atkf>0)?`<p class="maxed">Flames need the flat ${esc(ATTN())}, ${esc(MSN())} and ${esc(SS())} rows in step 1.</p>`:"");
  const noneC=!ok.length;
  if(noneC&&!mres){$("out").innerHTML='<p class="note">Nothing to upgrade yet. Fill in your gear in step 2.</p>'+tail;return;}
  const maxRoi=noneC?1:Math.max(...ok.map(val)), top=ok[0], tb=top?pickT(top):null;
  const bi=res.map((r,i)=>i).filter(i=>res[i]!==mres);
  BUDALT=null; BUDCTX=QM()?{use:allR.map(r=>r.slot),P,have:{bright:allR}}:{use:bi.map(i=>use[i]),P,have:Object.fromEntries(cubes.map((c,j)=>[c,bi.map(i=>res[i].per[j])]))};
- BUDROWS=ok.map(r=>{ const b=pickT(r), c=rc(r); return {name:rName(r),tg:tLine(b.t,both?` (${SHORT[r.cube]})`:""),p:b.p,cost:c,avg:c/b.p,gain:b.gain}; });
+ BUDROWS=ok.map(r=>{ const b=pickT(r), c=rc(r); return {name:rName(r),tg:tLine(b.t,both&&!r.fl?` (${SHORT[r.cube]})`:""),p:b.p,cost:c,avg:c/b.p,gain:b.gain}; });
  const bud=!budOn?"":`<div class="bud"><div class="budtop"><b>Budget plan</b><label>I have <input id="budIn" inputmode="decimal" autocomplete="off" value="${esc(MESO()?S.bud:QM()?S.budQ:S.budC)}" placeholder="${MESO()?"700B":QM()?"200000":"10000"}" aria-label="Your ${cunit()}"> ${cunit()}</label><button type="button" class="linkbtn budhide" id="budHide">Hide</button><span class="bnote">${QM()?"Rerolls":"Cubes"} each item in list order until it hits the target (tried 4,000 times). Finish chance is how often you finish that item. ${MESO()?"Mesos":QM()?"Crystals":"Cubes"} by then and FD by then add up every item until that one. Green numbers in the list are likely done.</span></div><div id="budOut"></div></div>`;
- const pick=noneC?"":`<div class="top"><div class="pick"><div class="k">${S.sort==="cheap"?"Cheapest upgrade right now":"Best value right now"}${both?` (${CUBE[top.cube]})`:""}</div>
+ const pick=noneC?"":`<div class="top"><div class="pick"><div class="k">${S.sort==="cheap"?"Cheapest upgrade right now":"Best value right now"}${both&&!top.fl?` (${CUBE[top.cube]})`:""}</div>
   <div class="pbody">${iconHtml(S.gear[top.slot.id][4],1)}<div><div class="big">${esc(rName(top))}</div><div class="ptg">${tHtml(tb.t)}</div>
-  <div class="stats"><span><b>1 in ${fmt(1/tb.p)}</b>chance per ${QM()?(top.fl?"flame":"reroll"):SHORT[top.cube]+" cube"}</span><span><b data-p="${tb.p}" data-c="${top.cube}" data-lv="${top.lvl}" data-u="${costPer(top)}"></b>${cunit()} for <span class="qlab"></span></span><span class="g"><b>+${tb.gain.toFixed(3)}%</b>Final Damage</span></div></div></div></div></div>`;
+  <div class="stats"><span><b>1 in ${fmt(1/tb.p)}</b>chance per ${top.fl?(QM()?"flame":"reset"):QM()?"reroll":SHORT[top.cube]+" cube"}</span><span><b data-p="${tb.p}" data-c="${top.cube}" data-lv="${top.lvl}" data-u="${costPer(top)}"></b>${cunit()} for <span class="qlab"></span></span><span class="g"><b>+${tb.gain.toFixed(3)}%</b>Final Damage</span></div></div></div></div></div>`;
  const bF=ok.find(r=>r.fl), bP=ok.find(r=>!r.fl), per1=r=>pickT(r).roi/1000/costPer(r)*S.perQ;
  const flcmp=QM()&&bF&&bP?`<p class="flcmp"><b>${val(bF)>=val(bP)?"Flame first":"Potential first"}.</b> Best flame: <b>${esc(rName(bF))}</b>, +${fdFmt(per1(bF))}% FD per ${fmt(S.perQ)} crystals. Best potential: <b>${esc(rName(bP))}</b>, +${fdFmt(per1(bP))}% FD per ${fmt(S.perQ)} crystals.</p>`:"";
  const head=`<div class="rtools"><div class="seg" role="group" aria-label="Sort by"><button type="button" data-sort="best"${S.sort!=="cheap"?' class="on" aria-pressed="true"':' aria-pressed="false"'}>${MESO()?"Best FD per meso":QM()?"Best FD per crystal":"Best FD per cube"}</button><button type="button" data-sort="cheap"${S.sort==="cheap"?' class="on" aria-pressed="true"':' aria-pressed="false"'}>${MESO()?"Cheapest":QM()?"Fewest crystals":"Fewest cubes"}</button></div><label>Show ${MESO()?"cost":QM()?"crystals":"cubes"} for a <select id="qSel" aria-label="Chance to hit">${[25,50,75,99].map(q=>`<option value="${q/100}"${Math.abs(S.q-q/100)<1e-9?" selected":""}>${q}%</option>`).join("")}</select> chance</label><div class="seg" role="group" aria-label="Count in"${QM()?' style="display:none"':""}>${[["cubes","Cubes"],["mesos","Mesos"]].map(([k,t])=>`<button type="button" data-unit="${k}"${(S.unit||"cubes")===k?' class="on" aria-pressed="true"':' aria-pressed="false"'}>${t}</button>`).join("")}</div><div class="seg" role="group" aria-label="Show">${[["fd",MESO()?"FD per mesos":QM()?"FD per crystals":"FD per cubes"],["cost",MESO()?"Mesos per 1% FD":QM()?"Crystals per 1% FD":"Cubes per 1% FD"]].map(([k,t])=>`<button type="button" data-metric="${k}"${S.metric===k?' class="on" aria-pressed="true"':' aria-pressed="false"'}>${t}</button>`).join("")}</div><label class="salechk"><input type="checkbox" id="budOnChk"${budOn?" checked":""}> Budget plan</label>${holoIds.length?`<label class="salechk"><input type="checkbox" id="holoChk"${S.showHolo?" checked":""}> Show [Hologram] gear</label>`:""}
@@ -2070,21 +2101,21 @@ function renderResults(){
   <label${S.metric==="cost"||!MESO()?" hidden":""}>Show FD per <input id="perBIn" inputmode="decimal" value="${S.perB}" aria-label="Billions of mesos"> B mesos</label>
   ${MESO()?`<div class="price"><label class="salechk"><input type="checkbox" id="saleChk"${saleOn?" checked":""}> Cube sale (25% off)${saleToday?' <b>today</b>':""}</label><span>Heroic world prices: ${both||S.cube==="bright"?`Bright <b>${mesoFmt(cubePrice("bright"))}</b>`:""}${both?" · ":""}${both||S.cube==="glowing"?`Glowing <b>${mesoFmt(cubePrice("glowing"))}</b>`:""} each, plus a fee by item level (Lv 200: <b>800K</b>, Lv 250: <b>1.25M</b>)</span></div>`:""}</div>
   <div class="hd"><span>#</span><span>Item and current potentials</span><span>${S.sort==="cheap"?"Cheapest target":"Best target"}</span><span>Chance</span><span><span class="qlab"></span> ${cunit()}</span><span>FD gain</span><span class="mlab"></span></div>`;
- const tbl=x=>{const b=pickT(x), u=costPer(x);return `<div style="margin-top:${both?10:0}px">${both?`<b style="color:var(--fg)">${CUBE[x.cube]}</b>`:""}
+ const tbl=x=>{const b=pickT(x), u=costPer(x), bt=both&&!x.fl;return `<div style="margin-top:${bt?10:0}px">${bt?`<b style="color:var(--fg)">${CUBE[x.cube]}</b>`:""}
    <div style="overflow-x:auto"><table class="tt"><colgroup><col class="c-t"><col class="c-c"><col class="c-q"><col class="c-q"><col class="c-q"><col class="c-q"><col class="c-g"><col class="c-r"></colgroup>
    <thead><tr><th>Target</th><th class="n">Chance</th>${[25,50,75,99].map(q=>`<th class="n q">${q}% ${cunit()}</th>`).join("")}<th class="n">FD gain</th><th class="n mlabs"></th></tr></thead><tbody>${x.targets.map(t=>`<tr${t===b?' class="best"':''}><td class="tgt">${tHtml(t.t)}</td><td class="n" data-l="Chance">1 in ${fmt(1/t.p)}</td>${[.25,.5,.75,.99].map(q=>`<td class="n q" data-l="${q*100}% ${cunit()}">${MESO()?mesoFmt(cubesFor(t.p,q)*price(x.cube,x.lvl)):short(cubesFor(t.p,q)*u)}</td>`).join("")}<td class="n" data-l="FD gain">+${t.gain.toFixed(3)}%</td><td class="n" data-l="FD per cubes" data-r="${t.roi/1000}" data-c="${x.cube}" data-lv="${x.lvl}" data-u="${u}"></td></tr>`).join("")}</tbody></table></div></div>`;};
  const rowHtml=(r,i,mp)=>{
   const b=pickT(r), now=S.gear[r.slot.id].slice(1,4).map(lineLabel).join(", ");
-  const other=both?r.per.find(x=>x!==r.per.find(y=>y.cube===r.cube)):null;
-  const tag=both?`<small>${SHORT[r.cube]} is better${other&&pickT(other)?`, ${SHORT[other.cube]}: 1 in ${fmt(1/pickT(other).p)}`:""}</small>`:"";
+  const other=both&&!r.fl?r.per.find(x=>x!==r.per.find(y=>y.cube===r.cube)):null;
+  const tag=both&&!r.fl?`<small>${SHORT[r.cube]} is better${other&&pickT(other)?`, ${SHORT[other.cube]}: 1 in ${fmt(1/pickT(other).p)}`:""}</small>`:"";
   const hw=isHolo(r.slot.id)?`<div class="cpwarn" style="margin:0 0 12px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.5"/></svg><span><b>Upgrading [Hologram] gear is NOT recommended.</b> It expires within 3 days.</span></div>`:"";
-  const pHtml=hw+(r.fl?flInfoHtml(r):`${r.slot.id==="hat"?cdHatHtml():""}<div class="try" data-slot="${r.slot.id}"></div><div class="presets" data-slot="${r.slot.id}" data-cube="${r.cube}"></div>`);
+  const pHtml=hw+(r.fl?flTryHtml(r)+flInfoHtml(r):`${r.slot.id==="hat"?cdHatHtml():""}<div class="try" data-slot="${r.slot.id}"></div><div class="presets" data-slot="${r.slot.id}" data-cube="${r.cube}"></div>`);
   return `<details class="it${mp?" mpit":""}${r.fl?" flit":""}" data-slot="${r.fl?"f_":""}${r.slot.id}"${(mp?noneC:i===0)||(r.fl?"f_":"")+r.slot.id===keepOpen?" open":""}><summary><span class="rk">${mp?"":i+1}</span>
    <span class="sl">${iconHtml(S.gear[r.slot.id][4])}<span class="slt"><b>${esc(itemName(r.slot))}</b> <span class="meta">Lv. ${r.lvl}${S.gear[r.slot.id][4]?` ${esc(r.slot.name)}`:""}${r.fl?" · Flame":""}</span><small>${r.fl?flLines(r):(()=>{const pr=new Set(pools(r.slot.kind,"bright",r.lvl)[0].map(e=>e.c+e.v));return S.gear[r.slot.id].slice(1,4).map(c=>c==="J0"?`<span class="cl"><i class="O">-</i>${esc(lineLabel(c))}</span>`:`<span class="cl"><i class="${pr.has(c)?"L":"U"}">${pr.has(c)?"L":"U"}</i>${esc(lineLabel(c))}</span>`).join("");})()}</small></span></span>
    <span class="tg">${tHtml(b.t)}${tag}</span>
    <span class="num ch">1 in ${fmt(1/b.p)}</span><span class="num c50" data-p="${b.p}" data-c="${r.cube}" data-lv="${r.lvl}" data-u="${costPer(r)}"></span><span class="num gn">+${b.gain.toFixed(3)}%</span>
    <span class="bar"><i style="width:${mp?70:Math.max(3,val(r)/maxRoi*70).toFixed(1)}%"></i><span data-r="${b.roi/1000}" data-c="${r.cube}" data-lv="${r.lvl}" data-u="${costPer(r)}"></span></span></summary>
-   <div class="dt">${pHtml}${mp?mapaeHtml(r):(both?r.per.filter(x=>pickT(x)):[r]).map(tbl).join("")}</div></details>`;
+   <div class="dt">${pHtml}${mp?mapaeHtml(r):(both&&!r.fl?r.per.filter(x=>pickT(x)):[r]).map(tbl).join("")}</div></details>`;
  };
  const rows=ok.map((r,i)=>rowHtml(r,i,false)).join("");
  const mpSec=mres?`<div class="mpsec"><div class="mphd"><b>Inspector's Mapae</b><span>Uses Mapae Fragments (4 per reroll) instead of Quanah Crystals.</span></div>
@@ -2229,7 +2260,10 @@ let tm; function changed(){ if(syncZero()) fillSlot(SID.secondary); save(); upda
 let flKey="";
 function fillFlames(force){
  const box=$("flBox"), on=flameOn(); box.hidden=!on; if(!on) return;
- const ids=FLAMEABLE.filter(id=>SID[id]&&+S.gear[id][0]>0), lab=[MSN(),SS(),ATTN(),"All Stats %"];
+ $("flChip").textContent=QM()?"Quanah":"3M mesos each";
+ $("flTop").textContent=(QM()?"Quanah uses Black Rebirth Flames: 10 Quanah Crystals each":"A Bonus Stat reset costs 3,000,000 mesos, same odds as a Black Rebirth Flame")+", and you keep whichever is better. Type the green bonus numbers from each item (add up your lines, like INT and INT + LUK). Leave a row empty to skip it."
+  +(QM()?"":" Only boss gear is listed (4 lines, tiers 4 to 7). Gollux gear, Chaos Horntail Necklace, Meister Earring and Zero's weapon roll weaker flames, so they're left out.");
+ const ids=FLAMEABLE.filter(flSlot), lab=[MSN(),SS(),ATTN(),"All Stats %"];
  const key=ids.map(id=>id+(S.gear[id][4]||"")+S.gear[id][0]).join("|")+lab.join("|");
  if(force||key!==flKey){ flKey=key;
   $("flHd").innerHTML=`<span>Item</span>${lab.map(l=>`<span>${esc(l)}</span>`).join("")}<span>Score</span>`;
@@ -2366,6 +2400,12 @@ $("out").addEventListener("change",e=>{
  if(e.target.id==="mpHave"){ e.target.value=S.mapae.have?fmt(+S.mapae.have):""; }
 });
 $("out").addEventListener("change",e=>{ const box=e.target.closest(".try"); if(box) paintTry(box); });
+$("out").addEventListener("input",e=>{ const box=e.target.closest(".fltry"); if(box) paintFlTry(box); });
+$("out").addEventListener("click",e=>{
+ const b=e.target.closest(".flsave"); if(!b||b.disabled) return; const box=b.closest(".fltry"), id=box.dataset.fl, nw=flTryVals(box);
+ const g=S.flame[id]||(S.flame[id]=id==="weapon"?["","","","","","",""]:["","","",""]); nw.forEach((v,k)=>{ g[k]=v; });   // weapon keeps its base ATT ([6])
+ fillFlames(true); save(); keepOpen="f_"+id; renderResults(); say(`${itemName(SID[id])} flame saved.`);
+});
 $("out").addEventListener("click",e=>{
  const b=e.target.closest(".trysave"); if(!b) return; const box=b.closest(".try"), s=SID[box.dataset.slot];
  const codes=[...box.querySelectorAll("select")].map(x=>x.value); for(let i=0;i<3;i++) S.gear[s.id][i+1]=codes[i];
